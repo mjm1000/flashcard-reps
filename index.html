@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Spaced Repetition Flashcards</title>
+  <title>VoiceOver Flashcards</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card-bg: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #2563eb;
-      --again: #dc2626;
-      --hard: #d97706;
-      --good: #16a34a;
-      --easy: #0284c7;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #334155;
+      --border: #94a3b8;
+      --focus: #0f172a;
+      --primary: #1d4ed8;
+      --again: #b91c1c;
+      --hard: #b45309;
+      --good: #15803d;
+      --easy: #0369a1;
     }
 
     * {
@@ -27,337 +29,334 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      padding: 24px 16px;
+      padding: 20px 16px 48px;
+      font-size: 1.125rem;
+      line-height: 1.5;
     }
 
-    .container {
-      max-width: 720px;
+    main {
+      max-width: 680px;
       margin: 0 auto;
     }
 
     header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     h1 {
-      font-size: 1.4rem;
+      font-size: 1.6rem;
+      margin: 0 0 6px;
+    }
+
+    .summary {
+      color: var(--muted);
+      font-size: 1rem;
       margin: 0;
-    }
-
-    .student-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    label {
-      font-size: 0.9rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    select, button {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.92rem;
-      background: #fff;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: #f8fafc;
-    }
-
-    .stats {
-      display: flex;
-      gap: 16px;
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-bottom: 14px;
     }
 
     .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
+      background: var(--surface);
+      border: 2px solid var(--border);
       border-radius: 14px;
-      padding: 28px;
-      min-height: 260px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      padding: 24px 20px;
+      margin-top: 16px;
     }
 
-    .deck-tag {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 600;
+    .deck-label {
+      font-size: 0.95rem;
+      font-weight: 700;
       color: var(--primary);
-      background: #eff6ff;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 14px;
+      margin: 0 0 8px;
     }
 
-    .question {
-      font-size: 1.25rem;
-      line-height: 1.45;
-      font-weight: 600;
+    .prompt-heading,
+    .answer-heading {
+      font-size: 1.35rem;
+      margin: 0 0 10px;
+    }
+
+    .prompt-text,
+    .answer-text {
       margin: 0;
+      font-size: 1.2rem;
     }
 
-    .answer-box {
+    .answer-section {
       margin-top: 20px;
       padding-top: 18px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .answer-label {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .answer-text {
-      font-size: 1.08rem;
-      line-height: 1.5;
-      margin: 0;
+      border-top: 2px solid #cbd5e1;
     }
 
     .actions {
       margin-top: 24px;
-    }
-
-    .show-btn {
-      width: 100%;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 12px;
-      font-weight: 600;
-    }
-
-    .show-btn:hover {
-      background: #1d4ed8;
-    }
-
-    .ratings {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      gap: 12px;
     }
 
-    .rate-btn {
-      color: #fff;
-      border: none;
-      padding: 10px 8px;
-      font-weight: 600;
-      line-height: 1.25;
+    button {
+      min-height: 52px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      color: #ffffff;
     }
 
-    .rate-btn span {
+    button:focus-visible {
+      outline: 4px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .btn-reveal {
+      background: var(--primary);
+      width: 100%;
+    }
+
+    .ratings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .btn-again { background: var(--again); }
+    .btn-hard  { background: var(--hard); }
+    .btn-good  { background: var(--good); }
+    .btn-easy  { background: var(--easy); }
+
+    .interval-hint {
       display: block;
-      font-size: 0.75rem;
-      font-weight: 400;
-      opacity: 0.92;
+      font-size: 0.9rem;
+      font-weight: 500;
       margin-top: 2px;
     }
 
-    .rate-again { background: var(--again); }
-    .rate-hard  { background: var(--hard); }
-    .rate-good  { background: var(--good); }
-    .rate-easy  { background: var(--easy); }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    .status-region {
       margin-top: 16px;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .io-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .status {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 10px;
-      min-height: 1.2em;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #e2e8f0;
+      color: var(--text);
+      font-size: 1rem;
     }
 
     .hidden {
       display: none;
     }
-
-    @media (max-width: 520px) {
-      .ratings {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <main id="appMain">
     <header>
-      <h1>Flashcards (Spaced Repetition)</h1>
-      <div class="student-bar">
-        <label for="studentSelect">Student:</label>
-        <select id="studentSelect">
-          <option value="student_1">Student 1</option>
-          <option value="student_2">Student 2</option>
-          <option value="student_3">Student 3</option>
-          <option value="student_4">Student 4</option>
-        </select>
-      </div>
+      <h1>Flashcard Practice</h1>
+      <p class="summary" id="dueSummary" aria-live="polite"></p>
     </header>
 
-    <div class="stats" id="statsBar"></div>
+    <section class="card" id="cardContainer" aria-labelledby="cardHeading">
+      <p class="deck-label" id="deckLabel"></p>
+      <h2 class="prompt-heading" id="cardHeading">Question</h2>
+      <p class="prompt-text" id="questionText"></p>
 
-    <div class="card" id="cardArea"></div>
-
-    <div class="toolbar">
-      <div class="io-group">
-        <button id="exportBtn" type="button">Export Progress (JSON)</button>
-        <button id="importBtn" type="button">Import Progress (JSON)</button>
-        <input id="importFileInput" type="file" accept="application/json" class="hidden" />
+      <div class="answer-section hidden" id="answerSection">
+        <h2 class="answer-heading" id="answerHeading">Answer</h2>
+        <p class="answer-text" id="answerText"></p>
       </div>
-      <button id="resetStudentBtn" type="button">Reset Current Student</button>
-    </div>
 
-    <div class="status" id="statusMsg"></div>
-  </div>
+      <div class="actions" id="actionsArea"></div>
+    </section>
+
+    <div class="status-region" id="statusMessage" role="status" aria-live="polite"></div>
+  </main>
 
   <script>
-    // Edit this array to add or customize your flashcard deck
-    const STARTER_CARDS = [
+    // 1. Replace with your Supabase Project URL and anon key
+    const SUPABASE_URL = "lwvgvxnmowpqqeeknfsp.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_jeH4XhbKRUZlvrW2QMlxLw_IRN47VlM";
+
+    // Non-identifying code for this single student
+    const STUDENT_KEY = "student_aw";
+    const LOCAL_CACHE_KEY = `vo_flashcards_cache_${STUDENT_KEY}`;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    // 2. Customize your student's flashcard deck here
+    const CARDS = [
       {
-        id: "c1",
-        deck: "Biology",
-        front: "What organelle is primarily responsible for generating ATP in eukaryotic cells?",
-        back: "The mitochondrion."
+        id: "card_1",
+        deck: "Science",
+        front: "What gas do plants absorb from the atmosphere during photosynthesis?",
+        back: "Carbon dioxide."
       },
       {
-        id: "c2",
-        deck: "Biology",
-        front: "Which molecule carries genetic instructions from DNA to ribosomes?",
-        back: "Messenger RNA (mRNA)."
-      },
-      {
-        id: "c3",
+        id: "card_2",
         deck: "Geography",
-        front: "What is the capital city of Canada?",
-        back: "Ottawa."
+        front: "Which ocean lies along the west coast of North America?",
+        back: "The Pacific Ocean."
       },
       {
-        id: "c4",
+        id: "card_3",
         deck: "Math",
-        front: "What is the derivative of x² with respect to x?",
-        back: "2x."
+        front: "What is 12 multiplied by 8?",
+        back: "96."
       },
       {
-        id: "c5",
+        id: "card_4",
         deck: "History",
-        front: "In what year did the Apollo 11 mission first land humans on the Moon?",
-        back: "1969."
+        front: "In which century did the Wright brothers make their first powered airplane flight?",
+        back: "The twentieth century, in 1903."
       }
     ];
 
-    const DAY_MS = 24 * 60 * 60 * 1000;
-    const STORAGE_PREFIX = "sr_flashcards_v1_";
+    const hasSupabaseConfig =
+      SUPABASE_URL.startsWith("https://") &&
+      !SUPABASE_URL.includes("YOUR_SUPABASE_URL") &&
+      SUPABASE_ANON_KEY.length > 20 &&
+      !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
 
-    const STUDENTS = {
-      student_1: "Student 1",
-      student_2: "Student 2",
-      student_3: "Student 3",
-      student_4: "Student 4"
-    };
+    const supabaseClient = hasSupabaseConfig && window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
 
-    let currentStudent = "student_1";
-    let currentCardId = null;
-    let answerRevealed = false;
+    const dueSummaryEl = document.getElementById("dueSummary");
+    const deckLabelEl = document.getElementById("deckLabel");
+    const questionTextEl = document.getElementById("questionText");
+    const answerSectionEl = document.getElementById("answerSection");
+    const answerTextEl = document.getElementById("answerText");
+    const actionsAreaEl = document.getElementById("actionsArea");
+    const statusMessageEl = document.getElementById("statusMessage");
 
-    const studentSelect = document.getElementById("studentSelect");
-    const statsBar = document.getElementById("statsBar");
-    const cardArea = document.getElementById("cardArea");
-    const statusMsg = document.getElementById("statusMsg");
-    const exportBtn = document.getElementById("exportBtn");
-    const importBtn = document.getElementById("importBtn");
-    const importFileInput = document.getElementById("importFileInput");
-    const resetStudentBtn = document.getElementById("resetStudentBtn");
+    let progressMap = {};
+    let activeCard = null;
+    let isAnswerShown = false;
 
-    function getStorageKey(studentId) {
-      return `${STORAGE_PREFIX}${studentId}`;
+    function announce(text) {
+      statusMessageEl.textContent = text;
     }
 
-    function createDefaultCardState(cardId) {
+    function defaultState(cardId) {
       return {
-        cardId,
+        card_id: cardId,
         reps: 0,
-        intervalDays: 0,
+        interval_days: 0,
         ease: 2.5,
-        dueAt: 0 // 0 means due immediately (new card)
+        due_at: 0
       };
     }
 
-    function loadStudentProgress(studentId) {
-      const raw = localStorage.getItem(getStorageKey(studentId));
-      let parsed = {};
-      if (raw) {
-        try {
-          parsed = JSON.parse(raw) || {};
-        } catch (err) {
-          console.error("Failed to parse saved progress:", err);
-        }
-      }
+    function normalizeProgress(rowsOrMap) {
+      const incoming = Array.isArray(rowsOrMap)
+        ? Object.fromEntries(rowsOrMap.map((row) => [row.card_id, row]))
+        : (rowsOrMap || {});
 
-      // Ensure every card in STARTER_CARDS has a state record
-      const normalized = {};
-      for (const card of STARTER_CARDS) {
-        normalized[card.id] = {
-          ...createDefaultCardState(card.id),
-          ...(parsed[card.id] || {})
+      const map = {};
+      for (const card of CARDS) {
+        const item = incoming[card.id] || {};
+        map[card.id] = {
+          ...defaultState(card.id),
+          reps: Number(item.reps ?? 0),
+          interval_days: Number(item.interval_days ?? 0),
+          ease: Number(item.ease ?? 2.5),
+          due_at: Number(item.due_at ?? 0)
         };
       }
-      return normalized;
+      return map;
     }
 
-    function saveStudentProgress(studentId, progressMap) {
-      localStorage.setItem(getStorageKey(studentId), JSON.stringify(progressMap));
+    function saveLocalCache(map) {
+      try {
+        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(map));
+      } catch (err) {
+        console.error("Local cache save error:", err);
+      }
     }
 
-    // Quality ratings: 1 = Again, 2 = Hard, 3 = Good, 4 = Easy
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (err) {
+        console.error("Local cache load error:", err);
+        return {};
+      }
+    }
+
+    async function loadProgress() {
+      const localMap = normalizeProgress(loadLocalCache());
+      progressMap = localMap;
+
+      if (!supabaseClient) {
+        announce("Using local device storage. Add your Supabase URL and key to sync progress.");
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from("card_progress")
+        .select("card_id, reps, interval_days, ease, due_at")
+        .eq("student_key", STUDENT_KEY);
+
+      if (error) {
+        console.error("Supabase load error:", error);
+        announce("Could not reach Supabase right now. Practicing with saved local progress.");
+        return;
+      }
+
+      if (data && data.length > 0) {
+        progressMap = normalizeProgress(data);
+        saveLocalCache(progressMap);
+        announce("Synced progress with Supabase.");
+      } else {
+        announce("Ready with Supabase connected.");
+      }
+    }
+
+    async function persistCardState(nextState) {
+      progressMap[nextState.card_id] = nextState;
+      saveLocalCache(progressMap);
+
+      if (!supabaseClient) {
+        announce("Saved locally on this iPad.");
+        return;
+      }
+
+      const payload = {
+        student_key: STUDENT_KEY,
+        card_id: nextState.card_id,
+        reps: nextState.reps,
+        interval_days: nextState.interval_days,
+        ease: nextState.ease,
+        due_at: nextState.due_at,
+        updated_at: new Date().toISOString()
+      };
+
+      const { error } = await supabaseClient
+        .from("card_progress")
+        .upsert(payload, { onConflict: "student_key,card_id" });
+
+      if (error) {
+        console.error("Supabase save error:", error);
+        announce("Saved locally on this iPad; will retry Supabase sync later.");
+      } else {
+        announce("Progress saved.");
+      }
+    }
+
+    // quality: 1 = Again, 2 = Hard, 3 = Good, 4 = Easy
     function computeNextState(prev, quality, now = Date.now()) {
       let reps = prev.reps;
-      let intervalDays = prev.intervalDays;
+      let intervalDays = prev.interval_days;
       let ease = prev.ease;
 
       if (quality === 1) {
-        // Again: reset repetition streak, review again soon (10 minutes)
         reps = 0;
         intervalDays = 0;
-        ease = Math.max(1.3, ease - 0.2);
+        ease = Math.max(1.3, Number((ease - 0.2).toFixed(2)));
         return {
           ...prev,
           reps,
-          intervalDays,
+          interval_days: intervalDays,
           ease,
-          dueAt: now + 10 * 60 * 1000
+          due_at: now + 10 * 60 * 1000
         };
       }
 
@@ -366,17 +365,15 @@
       } else if (reps === 1) {
         intervalDays = 6;
       } else {
-        intervalDays = Math.round(intervalDays * ease);
+        intervalDays = Math.max(1, Math.round(intervalDays * ease));
       }
 
       if (quality === 2) {
-        // Hard
         intervalDays = reps === 0 ? 0.5 : Math.max(1, Math.round(intervalDays * 0.8));
-        ease = Math.max(1.3, ease - 0.15);
+        ease = Math.max(1.3, Number((ease - 0.15).toFixed(2)));
       } else if (quality === 4) {
-        // Easy
         intervalDays = reps === 0 ? 4 : Math.max(intervalDays + 1, Math.round(intervalDays * 1.3));
-        ease = Math.min(3.0, ease + 0.15);
+        ease = Math.min(3.0, Number((ease + 0.15).toFixed(2)));
       }
 
       reps += 1;
@@ -384,219 +381,107 @@
       return {
         ...prev,
         reps,
-        intervalDays,
+        interval_days: intervalDays,
         ease,
-        dueAt: now + intervalDays * DAY_MS
+        due_at: now + intervalDays * DAY_MS
       };
     }
 
-    function formatIntervalLabel(days) {
-      if (days === 0) return "10 mins";
-      if (days < 1) return `${Math.round(days * 24)} hrs`;
+    function formatInterval(days) {
+      if (days === 0) return "10 minutes";
+      if (days < 1) return `${Math.round(days * 24)} hours`;
       if (days === 1) return "1 day";
       return `${days} days`;
     }
 
-    function pickNextDueCard(progressMap, now = Date.now()) {
-      const dueCards = STARTER_CARDS
-        .filter((card) => (progressMap[card.id]?.dueAt ?? 0) <= now)
-        .sort((a, b) => (progressMap[a.id]?.dueAt ?? 0) - (progressMap[b.id]?.dueAt ?? 0));
-
-      return dueCards[0] || null;
+    function findNextCard(now = Date.now()) {
+      const due = CARDS
+        .filter((card) => (progressMap[card.id]?.due_at ?? 0) <= now)
+        .sort((a, b) => (progressMap[a.id]?.due_at ?? 0) - (progressMap[b.id]?.due_at ?? 0));
+      return due[0] || null;
     }
 
-    function setStatus(message) {
-      statusMsg.textContent = message;
-    }
-
-    function render() {
+    function render(focusTarget = null) {
       const now = Date.now();
-      const progressMap = loadStudentProgress(currentStudent);
+      const dueCardsCount = CARDS.filter((c) => (progressMap[c.id]?.due_at ?? 0) <= now).length;
+      dueSummaryEl.textContent = `${dueCardsCount} of ${CARDS.length} cards due now.`;
 
-      const dueCount = STARTER_CARDS.filter(
-        (c) => (progressMap[c.id]?.dueAt ?? 0) <= now
-      ).length;
-      const newCount = STARTER_CARDS.filter(
-        (c) => (progressMap[c.id]?.reps ?? 0) === 0
-      ).length;
+      activeCard = findNextCard(now);
+      isAnswerShown = false;
+      answerSectionEl.classList.add("hidden");
+      actionsAreaEl.innerHTML = "";
 
-      statsBar.innerHTML = `
-        <span><strong>${STUDENTS[currentStudent]}</strong></span>
-        <span>Due Now: <strong>${dueCount}</strong></span>
-        <span>New Cards: <strong>${newCount}</strong></span>
-        <span>Total Cards: <strong>${STARTER_CARDS.length}</strong></span>
-      `;
-
-      const nextCard = pickNextDueCard(progressMap, now);
-      if (!nextCard) {
-        currentCardId = null;
-        answerRevealed = false;
-        const futureDates = Object.values(progressMap)
-          .map((s) => s.dueAt)
-          .filter((t) => t > now)
-          .sort((a, b) => a - b);
-
-        const nextReviewText = futureDates.length
-          ? `Next review scheduled for ${new Date(futureDates[0]).toLocaleString()}.`
-          : "";
-
-        cardArea.innerHTML = `
-          <div>
-            <span class="deck-tag">All Caught Up</span>
-            <p class="question">No cards are due right now for ${STUDENTS[currentStudent]}.</p>
-            <p class="answer-text" style="margin-top: 12px; color: var(--muted);">${nextReviewText}</p>
-          </div>
-        `;
+      if (!activeCard) {
+        deckLabelEl.textContent = "Session Complete";
+        questionTextEl.textContent = "No cards are due right now. Great work today.";
         return;
       }
 
-      if (currentCardId !== nextCard.id) {
-        currentCardId = nextCard.id;
-        answerRevealed = false;
-      }
+      deckLabelEl.textContent = `Topic: ${activeCard.deck}`;
+      questionTextEl.textContent = activeCard.front;
+      answerTextEl.textContent = activeCard.back;
 
-      const cardState = progressMap[nextCard.id];
-      const previewAgain = formatIntervalLabel(computeNextState(cardState, 1, now).intervalDays);
-      const previewHard  = formatIntervalLabel(computeNextState(cardState, 2, now).intervalDays);
-      const previewGood  = formatIntervalLabel(computeNextState(cardState, 3, now).intervalDays);
-      const previewEasy  = formatIntervalLabel(computeNextState(cardState, 4, now).intervalDays);
-
-      cardArea.innerHTML = `
-        <div>
-          <span class="deck-tag">${escapeHtml(nextCard.deck)}</span>
-          <p class="question">${escapeHtml(nextCard.front)}</p>
-          ${
-            answerRevealed
-              ? `
-                <div class="answer-box">
-                  <div class="answer-label">Answer</div>
-                  <p class="answer-text">${escapeHtml(nextCard.back)}</p>
-                </div>
-              `
-              : ""
-          }
-        </div>
-        <div class="actions">
-          ${
-            !answerRevealed
-              ? `<button class="show-btn" id="showAnswerBtn" type="button">Show Answer</button>`
-              : `
-                <div class="ratings">
-                  <button class="rate-btn rate-again" data-q="1" type="button">Again<span>${previewAgain}</span></button>
-                  <button class="rate-btn rate-hard"  data-q="2" type="button">Hard<span>${previewHard}</span></button>
-                  <button class="rate-btn rate-good"  data-q="3" type="button">Good<span>${previewGood}</span></button>
-                  <button class="rate-btn rate-easy"  data-q="4" type="button">Easy<span>${previewEasy}</span></button>
-                </div>
-              `
-          }
-        </div>
-      `;
-
-      const showBtn = document.getElementById("showAnswerBtn");
-      if (showBtn) {
-        showBtn.addEventListener("click", () => {
-          answerRevealed = true;
-          render();
-        });
-      }
-
-      document.querySelectorAll(".rate-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const quality = Number(btn.getAttribute("data-q"));
-          const updated = computeNextState(cardState, quality, Date.now());
-          progressMap[nextCard.id] = updated;
-          saveStudentProgress(currentStudent, progressMap);
-          answerRevealed = false;
-          setStatus(`Saved rating for ${STUDENTS[currentStudent]}.`);
-          render();
-        });
+      const revealBtn = document.createElement("button");
+      revealBtn.type = "button";
+      revealBtn.className = "btn-reveal";
+      revealBtn.textContent = "Show Answer";
+      revealBtn.setAttribute("aria-label", "Show Answer");
+      revealBtn.addEventListener("click", () => {
+        showAnswerUI();
       });
+
+      actionsAreaEl.appendChild(revealBtn);
+
+      if (focusTarget === "question") {
+        deckLabelEl.setAttribute("tabindex", "-1");
+        deckLabelEl.focus();
+      }
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
+    function showAnswerUI() {
+      if (!activeCard || isAnswerShown) return;
+      isAnswerShown = true;
+      answerSectionEl.classList.remove("hidden");
+
+      const now = Date.now();
+      const currentState = progressMap[activeCard.id] || defaultState(activeCard.id);
+
+      const options = [
+        { q: 1, label: "Again", cls: "btn-again", preview: formatInterval(computeNextState(currentState, 1, now).interval_days) },
+        { q: 2, label: "Hard",  cls: "btn-hard",  preview: formatInterval(computeNextState(currentState, 2, now).interval_days) },
+        { q: 3, label: "Good",  cls: "btn-good",  preview: formatInterval(computeNextState(currentState, 3, now).interval_days) },
+        { q: 4, label: "Easy",  cls: "btn-easy",  preview: formatInterval(computeNextState(currentState, 4, now).interval_days) }
+      ];
+
+      actionsAreaEl.innerHTML = "";
+      const grid = document.createElement("div");
+      grid.className = "ratings-grid";
+
+      for (const opt of options) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = opt.cls;
+        btn.innerHTML = `${opt.label}<span class="interval-hint">${opt.preview}</span>`;
+        btn.setAttribute("aria-label", `${opt.label}, review again in ${opt.preview}`);
+        btn.addEventListener("click", async () => {
+          const updated = computeNextState(currentState, opt.q, Date.now());
+          await persistCardState(updated);
+          render("question");
+        });
+        grid.appendChild(btn);
+      }
+
+      actionsAreaEl.appendChild(grid);
+
+      // Move focus to the newly revealed answer so VoiceOver reads it immediately
+      answerSectionEl.setAttribute("tabindex", "-1");
+      answerSectionEl.focus();
     }
 
-    studentSelect.addEventListener("change", (e) => {
-      currentStudent = e.target.value;
-      currentCardId = null;
-      answerRevealed = false;
-      setStatus(`Switched to ${STUDENTS[currentStudent]}.`);
+    (async function init() {
+      await loadProgress();
       render();
-    });
-
-    exportBtn.addEventListener("click", () => {
-      const progressMap = loadStudentProgress(currentStudent);
-      const payload = {
-        studentId: currentStudent,
-        studentName: STUDENTS[currentStudent],
-        exportedAt: new Date().toISOString(),
-        progress: progressMap
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${currentStudent}-flashcard-progress.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      setStatus(`Exported progress for ${STUDENTS[currentStudent]}.`);
-    });
-
-    importBtn.addEventListener("click", () => {
-      importFileInput.value = "";
-      importFileInput.click();
-    });
-
-    importFileInput.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          const incomingProgress = parsed.progress || parsed;
-          if (typeof incomingProgress !== "object" || incomingProgress === null) {
-            throw new Error("Invalid progress format.");
-          }
-
-          const currentMap = loadStudentProgress(currentStudent);
-          for (const card of STARTER_CARDS) {
-            if (incomingProgress[card.id]) {
-              currentMap[card.id] = {
-                ...createDefaultCardState(card.id),
-                ...incomingProgress[card.id]
-              };
-            }
-          }
-          saveStudentProgress(currentStudent, currentMap);
-          currentCardId = null;
-          answerRevealed = false;
-          setStatus(`Imported progress for ${STUDENTS[currentStudent]}.`);
-          render();
-        } catch (err) {
-          setStatus(`Import failed: ${err.message}`);
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    resetStudentBtn.addEventListener("click", () => {
-      const confirmed = confirm(`Reset all flashcard progress for ${STUDENTS[currentStudent]}?`);
-      if (!confirmed) return;
-      localStorage.removeItem(getStorageKey(currentStudent));
-      currentCardId = null;
-      answerRevealed = false;
-      setStatus(`Reset progress for ${STUDENTS[currentStudent]}.`);
-      render();
-    });
-
-    render();
+    })();
   </script>
 </body>
 </html>
