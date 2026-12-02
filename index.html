@@ -180,33 +180,33 @@
     const LOCAL_CACHE_KEY = `vo_flashcards_cache_${STUDENT_KEY}`;
     const DAY_MS = 24 * 60 * 60 * 1000;
 
-    // 2. Customize your student's flashcard deck here
-    const CARDS = [
-      {
-        id: "card_1",
-        deck: "Science",
-        front: "What gas do plants absorb from the atmosphere during photosynthesis?",
-        back: "Carbon dioxide."
-      },
-      {
-        id: "card_2",
-        deck: "Geography",
-        front: "Which ocean lies along the west coast of North America?",
-        back: "The Pacific Ocean."
-      },
-      {
-        id: "card_3",
-        deck: "Math",
-        front: "What is 12 multiplied by 8?",
-        back: "96."
-      },
-      {
-        id: "card_4",
-        deck: "History",
-        front: "In which century did the Wright brothers make their first powered airplane flight?",
-        back: "The twentieth century, in 1903."
-      }
-    ];
+    const FALLBACK_CARDS = [
+  {
+    id: "card_1",
+    deck: "Science",
+    front: "What gas do plants absorb from the atmosphere during photosynthesis?",
+    back: "Carbon dioxide."
+  }
+];
+
+let CARDS = [];
+
+async function loadCards() {
+  try {
+    const response = await fetch("./cards.json", { cache: "no-store" });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const data = await response.json();
+    if (!Array.isArray(data) || data.length === 0) {
+      throw new Error("cards.json must contain a non-empty array.");
+    }
+    CARDS = data;
+  } catch (err) {
+    console.error("Failed to load cards.json, using fallback:", err);
+    CARDS = FALLBACK_CARDS;
+  }
+}
 
     const hasSupabaseConfig =
       SUPABASE_URL.startsWith("https://") &&
@@ -478,10 +478,11 @@
       answerSectionEl.focus();
     }
 
-    (async function init() {
-      await loadProgress();
-      render();
-    })();
+  (async function init() {
+  await loadCards();
+  await loadProgress();
+  render();
+})();
   </script>
 </body>
 </html>

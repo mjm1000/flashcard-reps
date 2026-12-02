@@ -1,0 +1,26 @@
+[
+  {
+    "id": "card_1",
+    "deck": "Science",
+    "front": "What gas do plants absorb from the atmosphere during photosynthesis?",
+    "back": "Carbon dioxide."
+  },
+  {
+    "id": "card_2",
+    "deck": "Geography",
+    "front": "Which ocean lies along the west coast of North America?",
+    "back": "The Pacific Ocean."
+  },
+  {
+    "id": "card_3",
+    "deck": "Math",
+    "front": "What is 12 multiplied by 8?",
+    "back": "96."
+  },
+  {
+    "id": "card_4",
+    "deck": "History",
+    "front": "In which century did the Wright brothers make their first powered airplane flight?",
+    "back": "The twentieth century, in 1903."
+  }
+]
