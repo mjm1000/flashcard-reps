@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spaced Repetition Flashcards</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --again: #dc2626;
+      --hard: #d97706;
+      --good: #16a34a;
+      --easy: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      margin: 0;
+    }
+
+    .student-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    select, button {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #f8fafc;
+    }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .deck-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .question {
+      font-size: 1.25rem;
+      line-height: 1.45;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .answer-box {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .answer-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .answer-text {
+      font-size: 1.08rem;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .actions {
+      margin-top: 24px;
+    }
+
+    .show-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      font-weight: 600;
+    }
+
+    .show-btn:hover {
+      background: #1d4ed8;
+    }
+
+    .ratings {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .rate-btn {
+      color: #fff;
+      border: none;
+      padding: 10px 8px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .rate-btn span {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 400;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .rate-again { background: var(--again); }
+    .rate-hard  { background: var(--hard); }
+    .rate-good  { background: var(--good); }
+    .rate-easy  { background: var(--easy); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .io-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 10px;
+      min-height: 1.2em;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 520px) {
+      .ratings {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Flashcards (Spaced Repetition)</h1>
+      <div class="student-bar">
+        <label for="studentSelect">Student:</label>
+        <select id="studentSelect">
+          <option value="student_1">Student 1</option>
+          <option value="student_2">Student 2</option>
+          <option value="student_3">Student 3</option>
+          <option value="student_4">Student 4</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="stats" id="statsBar"></div>
+
+    <div class="card" id="cardArea"></div>
+
+    <div class="toolbar">
+      <div class="io-group">
+        <button id="exportBtn" type="button">Export Progress (JSON)</button>
+        <button id="importBtn" type="button">Import Progress (JSON)</button>
+        <input id="importFileInput" type="file" accept="application/json" class="hidden" />
+      </div>
+      <button id="resetStudentBtn" type="button">Reset Current Student</button>
+    </div>
+
+    <div class="status" id="statusMsg"></div>
+  </div>
+
+  <script>
+    // Edit this array to add or customize your flashcard deck
+    const STARTER_CARDS = [
+      {
+        id: "c1",
+        deck: "Biology",
+        front: "What organelle is primarily responsible for generating ATP in eukaryotic cells?",
+        back: "The mitochondrion."
+      },
+      {
+        id: "c2",
+        deck: "Biology",
+        front: "Which molecule carries genetic instructions from DNA to ribosomes?",
+        back: "Messenger RNA (mRNA)."
+      },
+      {
+        id: "c3",
+        deck: "Geography",
+        front: "What is the capital city of Canada?",
+        back: "Ottawa."
+      },
+      {
+        id: "c4",
+        deck: "Math",
+        front: "What is the derivative of x² with respect to x?",
+        back: "2x."
+      },
+      {
+        id: "c5",
+        deck: "History",
+        front: "In what year did the Apollo 11 mission first land humans on the Moon?",
+        back: "1969."
+      }
+    ];
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const STORAGE_PREFIX = "sr_flashcards_v1_";
+
+    const STUDENTS = {
+      student_1: "Student 1",
+      student_2: "Student 2",
+      student_3: "Student 3",
+      student_4: "Student 4"
+    };
+
+    let currentStudent = "student_1";
+    let currentCardId = null;
+    let answerRevealed = false;
+
+    const studentSelect = document.getElementById("studentSelect");
+    const statsBar = document.getElementById("statsBar");
+    const cardArea = document.getElementById("cardArea");
+    const statusMsg = document.getElementById("statusMsg");
+    const exportBtn = document.getElementById("exportBtn");
+    const importBtn = document.getElementById("importBtn");
+    const importFileInput = document.getElementById("importFileInput");
+    const resetStudentBtn = document.getElementById("resetStudentBtn");
+
+    function getStorageKey(studentId) {
+      return `${STORAGE_PREFIX}${studentId}`;
+    }
+
+    function createDefaultCardState(cardId) {
+      return {
+        cardId,
+        reps: 0,
+        intervalDays: 0,
+        ease: 2.5,
+        dueAt: 0 // 0 means due immediately (new card)
+      };
+    }
+
+    function loadStudentProgress(studentId) {
+      const raw = localStorage.getItem(getStorageKey(studentId));
+      let parsed = {};
+      if (raw) {
+        try {
+          parsed = JSON.parse(raw) || {};
+        } catch (err) {
+          console.error("Failed to parse saved progress:", err);
+        }
+      }
+
+      // Ensure every card in STARTER_CARDS has a state record
+      const normalized = {};
+      for (const card of STARTER_CARDS) {
+        normalized[card.id] = {
+          ...createDefaultCardState(card.id),
+          ...(parsed[card.id] || {})
+        };
+      }
+      return normalized;
+    }
+
+    function saveStudentProgress(studentId, progressMap) {
+      localStorage.setItem(getStorageKey(studentId), JSON.stringify(progressMap));
+    }
+
+    // Quality ratings: 1 = Again, 2 = Hard, 3 = Good, 4 = Easy
+    function computeNextState(prev, quality, now = Date.now()) {
+      let reps = prev.reps;
+      let intervalDays = prev.intervalDays;
+      let ease = prev.ease;
+
+      if (quality === 1) {
+        // Again: reset repetition streak, review again soon (10 minutes)
+        reps = 0;
+        intervalDays = 0;
+        ease = Math.max(1.3, ease - 0.2);
+        return {
+          ...prev,
+          reps,
+          intervalDays,
+          ease,
+          dueAt: now + 10 * 60 * 1000
+        };
+      }
+
+      if (reps === 0) {
+        intervalDays = 1;
+      } else if (reps === 1) {
+        intervalDays = 6;
+      } else {
+        intervalDays = Math.round(intervalDays * ease);
+      }
+
+      if (quality === 2) {
+        // Hard
+        intervalDays = reps === 0 ? 0.5 : Math.max(1, Math.round(intervalDays * 0.8));
+        ease = Math.max(1.3, ease - 0.15);
+      } else if (quality === 4) {
+        // Easy
+        intervalDays = reps === 0 ? 4 : Math.max(intervalDays + 1, Math.round(intervalDays * 1.3));
+        ease = Math.min(3.0, ease + 0.15);
+      }
+
+      reps += 1;
+
+      return {
+        ...prev,
+        reps,
+        intervalDays,
+        ease,
+        dueAt: now + intervalDays * DAY_MS
+      };
+    }
+
+    function formatIntervalLabel(days) {
+      if (days === 0) return "10 mins";
+      if (days < 1) return `${Math.round(days * 24)} hrs`;
+      if (days === 1) return "1 day";
+      return `${days} days`;
+    }
+
+    function pickNextDueCard(progressMap, now = Date.now()) {
+      const dueCards = STARTER_CARDS
+        .filter((card) => (progressMap[card.id]?.dueAt ?? 0) <= now)
+        .sort((a, b) => (progressMap[a.id]?.dueAt ?? 0) - (progressMap[b.id]?.dueAt ?? 0));
+
+      return dueCards[0] || null;
+    }
+
+    function setStatus(message) {
+      statusMsg.textContent = message;
+    }
+
+    function render() {
+      const now = Date.now();
+      const progressMap = loadStudentProgress(currentStudent);
+
+      const dueCount = STARTER_CARDS.filter(
+        (c) => (progressMap[c.id]?.dueAt ?? 0) <= now
+      ).length;
+      const newCount = STARTER_CARDS.filter(
+        (c) => (progressMap[c.id]?.reps ?? 0) === 0
+      ).length;
+
+      statsBar.innerHTML = `
+        <span><strong>${STUDENTS[currentStudent]}</strong></span>
+        <span>Due Now: <strong>${dueCount}</strong></span>
+        <span>New Cards: <strong>${newCount}</strong></span>
+        <span>Total Cards: <strong>${STARTER_CARDS.length}</strong></span>
+      `;
+
+      const nextCard = pickNextDueCard(progressMap, now);
+      if (!nextCard) {
+        currentCardId = null;
+        answerRevealed = false;
+        const futureDates = Object.values(progressMap)
+          .map((s) => s.dueAt)
+          .filter((t) => t > now)
+          .sort((a, b) => a - b);
+
+        const nextReviewText = futureDates.length
+          ? `Next review scheduled for ${new Date(futureDates[0]).toLocaleString()}.`
+          : "";
+
+        cardArea.innerHTML = `
+          <div>
+            <span class="deck-tag">All Caught Up</span>
+            <p class="question">No cards are due right now for ${STUDENTS[currentStudent]}.</p>
+            <p class="answer-text" style="margin-top: 12px; color: var(--muted);">${nextReviewText}</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (currentCardId !== nextCard.id) {
+        currentCardId = nextCard.id;
+        answerRevealed = false;
+      }
+
+      const cardState = progressMap[nextCard.id];
+      const previewAgain = formatIntervalLabel(computeNextState(cardState, 1, now).intervalDays);
+      const previewHard  = formatIntervalLabel(computeNextState(cardState, 2, now).intervalDays);
+      const previewGood  = formatIntervalLabel(computeNextState(cardState, 3, now).intervalDays);
+      const previewEasy  = formatIntervalLabel(computeNextState(cardState, 4, now).intervalDays);
+
+      cardArea.innerHTML = `
+        <div>
+          <span class="deck-tag">${escapeHtml(nextCard.deck)}</span>
+          <p class="question">${escapeHtml(nextCard.front)}</p>
+          ${
+            answerRevealed
+              ? `
+                <div class="answer-box">
+                  <div class="answer-label">Answer</div>
+                  <p class="answer-text">${escapeHtml(nextCard.back)}</p>
+                </div>
+              `
+              : ""
+          }
+        </div>
+        <div class="actions">
+          ${
+            !answerRevealed
+              ? `<button class="show-btn" id="showAnswerBtn" type="button">Show Answer</button>`
+              : `
+                <div class="ratings">
+                  <button class="rate-btn rate-again" data-q="1" type="button">Again<span>${previewAgain}</span></button>
+                  <button class="rate-btn rate-hard"  data-q="2" type="button">Hard<span>${previewHard}</span></button>
+                  <button class="rate-btn rate-good"  data-q="3" type="button">Good<span>${previewGood}</span></button>
+                  <button class="rate-btn rate-easy"  data-q="4" type="button">Easy<span>${previewEasy}</span></button>
+                </div>
+              `
+          }
+        </div>
+      `;
+
+      const showBtn = document.getElementById("showAnswerBtn");
+      if (showBtn) {
+        showBtn.addEventListener("click", () => {
+          answerRevealed = true;
+          render();
+        });
+      }
+
+      document.querySelectorAll(".rate-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const quality = Number(btn.getAttribute("data-q"));
+          const updated = computeNextState(cardState, quality, Date.now());
+          progressMap[nextCard.id] = updated;
+          saveStudentProgress(currentStudent, progressMap);
+          answerRevealed = false;
+          setStatus(`Saved rating for ${STUDENTS[currentStudent]}.`);
+          render();
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    studentSelect.addEventListener("change", (e) => {
+      currentStudent = e.target.value;
+      currentCardId = null;
+      answerRevealed = false;
+      setStatus(`Switched to ${STUDENTS[currentStudent]}.`);
+      render();
+    });
+
+    exportBtn.addEventListener("click", () => {
+      const progressMap = loadStudentProgress(currentStudent);
+      const payload = {
+        studentId: currentStudent,
+        studentName: STUDENTS[currentStudent],
+        exportedAt: new Date().toISOString(),
+        progress: progressMap
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${currentStudent}-flashcard-progress.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus(`Exported progress for ${STUDENTS[currentStudent]}.`);
+    });
+
+    importBtn.addEventListener("click", () => {
+      importFileInput.value = "";
+      importFileInput.click();
+    });
+
+    importFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          const incomingProgress = parsed.progress || parsed;
+          if (typeof incomingProgress !== "object" || incomingProgress === null) {
+            throw new Error("Invalid progress format.");
+          }
+
+          const currentMap = loadStudentProgress(currentStudent);
+          for (const card of STARTER_CARDS) {
+            if (incomingProgress[card.id]) {
+              currentMap[card.id] = {
+                ...createDefaultCardState(card.id),
+                ...incomingProgress[card.id]
+              };
+            }
+          }
+          saveStudentProgress(currentStudent, currentMap);
+          currentCardId = null;
+          answerRevealed = false;
+          setStatus(`Imported progress for ${STUDENTS[currentStudent]}.`);
+          render();
+        } catch (err) {
+          setStatus(`Import failed: ${err.message}`);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    resetStudentBtn.addEventListener("click", () => {
+      const confirmed = confirm(`Reset all flashcard progress for ${STUDENTS[currentStudent]}?`);
+      if (!confirmed) return;
+      localStorage.removeItem(getStorageKey(currentStudent));
+      currentCardId = null;
+      answerRevealed = false;
+      setStatus(`Reset progress for ${STUDENTS[currentStudent]}.`);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
