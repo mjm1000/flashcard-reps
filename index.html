@@ -54,6 +54,35 @@
       margin: 0;
     }
 
+    .topic-control {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .topic-control label {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    select {
+      min-height: 50px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    select:focus-visible {
+      outline: 4px solid var(--focus);
+      outline-offset: 2px;
+    }
+
     .card {
       background: var(--surface);
       border: 2px solid var(--border);
@@ -152,6 +181,12 @@
     <header>
       <h1>Flashcard Practice</h1>
       <p class="summary" id="dueSummary" aria-live="polite"></p>
+      <div class="topic-control">
+        <label for="topicSelect">Topic filter</label>
+        <select id="topicSelect" aria-label="Choose a topic to practice">
+          <option value="__ALL__">All Topics</option>
+        </select>
+      </div>
     </header>
 
     <section class="card" id="cardContainer" aria-labelledby="cardHeading">
@@ -171,42 +206,43 @@
   </main>
 
   <script>
-    // 1. Replace with your Supabase Project URL and anon key
+    // 1. Supabase Project URL and publishable/anon key
     const SUPABASE_URL = "https://lwvgvxnmowpqqeeknfsp.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_jeH4XhbKRUZlvrW2QMlxLw_IRN47VlM";
 
     // Non-identifying code for this single student
     const STUDENT_KEY = "student_aw";
     const LOCAL_CACHE_KEY = `vo_flashcards_cache_${STUDENT_KEY}`;
+    const TOPIC_PREF_KEY = `vo_flashcards_topic_${STUDENT_KEY}`;
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     const FALLBACK_CARDS = [
-  {
-    id: "card_1",
-    deck: "Science",
-    front: "What gas do plants absorb from the atmosphere during photosynthesis?",
-    back: "Carbon dioxide."
-  }
-];
+      {
+        id: "card_1",
+        deck: "Science",
+        front: "What gas do plants absorb from the atmosphere during photosynthesis?",
+        back: "Carbon dioxide."
+      }
+    ];
 
-let CARDS = [];
+    let CARDS = [];
 
-async function loadCards() {
-  try {
-    const response = await fetch("./cards.json", { cache: "no-store" });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+    async function loadCards() {
+      try {
+        const response = await fetch("./cards.json", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error("cards.json must contain a non-empty array.");
+        }
+        CARDS = data;
+      } catch (err) {
+        console.error("Failed to load cards.json, using fallback:", err);
+        CARDS = FALLBACK_CARDS;
+      }
     }
-    const data = await response.json();
-    if (!Array.isArray(data) || data.length === 0) {
-      throw new Error("cards.json must contain a non-empty array.");
-    }
-    CARDS = data;
-  } catch (err) {
-    console.error("Failed to load cards.json, using fallback:", err);
-    CARDS = FALLBACK_CARDS;
-  }
-}
 
     const hasSupabaseConfig =
       SUPABASE_URL.startsWith("https://") &&
@@ -219,6 +255,7 @@ async function loadCards() {
       : null;
 
     const dueSummaryEl = document.getElementById("dueSummary");
+    const topicSelectEl = document.getElementById("topicSelect");
     const deckLabelEl = document.getElementById("deckLabel");
     const questionTextEl = document.getElementById("questionText");
     const answerSectionEl = document.getElementById("answerSection");
@@ -227,6 +264,7 @@ async function loadCards() {
     const statusMessageEl = document.getElementById("statusMessage");
 
     let progressMap = {};
+    let selectedTopic = "__ALL__";
     let activeCard = null;
     let isAnswerShown = false;
 
@@ -394,8 +432,54 @@ async function loadCards() {
       return `${days} days`;
     }
 
+    function getUniqueTopics(cards) {
+      const seen = new Set();
+      const topics = [];
+      for (const card of cards) {
+        const topic = String(card.deck || "").trim();
+        if (topic && !seen.has(topic)) {
+          seen.add(topic);
+          topics.push(topic);
+        }
+      }
+      return topics;
+    }
+
+    function populateTopicOptions() {
+      let savedTopic = "__ALL__";
+      try {
+        savedTopic = localStorage.getItem(TOPIC_PREF_KEY) || "__ALL__";
+      } catch (err) {
+        console.error("Topic preference read error:", err);
+      }
+
+      const topics = getUniqueTopics(CARDS);
+      topicSelectEl.innerHTML = `<option value="__ALL__">All Topics (${CARDS.length} cards)</option>`;
+
+      for (const topic of topics) {
+        const count = CARDS.filter((c) => c.deck === topic).length;
+        const option = document.createElement("option");
+        option.value = topic;
+        option.textContent = `${topic} (${count} cards)`;
+        topicSelectEl.appendChild(option);
+      }
+
+      selectedTopic = (savedTopic === "__ALL__" || topics.includes(savedTopic))
+        ? savedTopic
+        : "__ALL__";
+      topicSelectEl.value = selectedTopic;
+    }
+
+    function getFilteredCards() {
+      if (selectedTopic === "__ALL__") {
+        return CARDS;
+      }
+      return CARDS.filter((card) => card.deck === selectedTopic);
+    }
+
     function findNextCard(now = Date.now()) {
-      const due = CARDS
+      const scopedCards = getFilteredCards();
+      const due = scopedCards
         .filter((card) => (progressMap[card.id]?.due_at ?? 0) <= now)
         .sort((a, b) => (progressMap[a.id]?.due_at ?? 0) - (progressMap[b.id]?.due_at ?? 0));
       return due[0] || null;
@@ -403,8 +487,11 @@ async function loadCards() {
 
     function render(focusTarget = null) {
       const now = Date.now();
-      const dueCardsCount = CARDS.filter((c) => (progressMap[c.id]?.due_at ?? 0) <= now).length;
-      dueSummaryEl.textContent = `${dueCardsCount} of ${CARDS.length} cards due now.`;
+      const scopedCards = getFilteredCards();
+      const dueCardsCount = scopedCards.filter((c) => (progressMap[c.id]?.due_at ?? 0) <= now).length;
+      const topicLabel = selectedTopic === "__ALL__" ? "all topics" : selectedTopic;
+
+      dueSummaryEl.textContent = `${dueCardsCount} of ${scopedCards.length} cards due now in ${topicLabel}.`;
 
       activeCard = findNextCard(now);
       isAnswerShown = false;
@@ -412,8 +499,8 @@ async function loadCards() {
       actionsAreaEl.innerHTML = "";
 
       if (!activeCard) {
-        deckLabelEl.textContent = "Session Complete";
-        questionTextEl.textContent = "No cards are due right now. Great work today.";
+        deckLabelEl.textContent = selectedTopic === "__ALL__" ? "Session Complete" : `Topic: ${selectedTopic}`;
+        questionTextEl.textContent = `No cards are due right now in ${topicLabel}.`;
         return;
       }
 
@@ -478,11 +565,24 @@ async function loadCards() {
       answerSectionEl.focus();
     }
 
-  (async function init() {
-  await loadCards();
-  await loadProgress();
-  render();
-})();
+    topicSelectEl.addEventListener("change", (event) => {
+      selectedTopic = event.target.value;
+      try {
+        localStorage.setItem(TOPIC_PREF_KEY, selectedTopic);
+      } catch (err) {
+        console.error("Topic preference save error:", err);
+      }
+      const label = selectedTopic === "__ALL__" ? "All Topics" : selectedTopic;
+      announce(`Showing ${label}.`);
+      render("question");
+    });
+
+    (async function init() {
+      await loadCards();
+      populateTopicOptions();
+      await loadProgress();
+      render();
+    })();
   </script>
 </body>
 </html>
