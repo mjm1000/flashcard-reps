@@ -130,6 +130,245 @@
   { "id": "mult_12_09", "deck": "Multiplication", "front": "12 times 9", "back": "108." },
   { "id": "mult_12_10", "deck": "Multiplication", "front": "12 times 10", "back": "120." },
   { "id": "mult_12_11", "deck": "Multiplication", "front": "12 times 11", "back": "132." },
-  { "id": "mult_12_12", "deck": "Multiplication", "front": "12 times 12", "back": "144." }
+  { "id": "mult_12_12", "deck": "Multiplication", "front": "12 times 12", "back": "144." },
+
+  {
+    "id": "rat_01",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "What are natural numbers?",
+    "back": "The counting numbers starting at 1: 1, 2, 3, 4, and so on."
+  },
+  {
+    "id": "rat_02",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "What are whole numbers?",
+    "back": "All natural counting numbers plus zero: 0, 1, 2, 3, 4, and so on."
+  },
+  {
+    "id": "rat_03",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "What are integers?",
+    "back": "Positive and negative whole numbers including zero, such as negative 3, negative 2, negative 1, 0, 1, 2, and 3."
+  },
+  {
+    "id": "rat_04",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "What is a rational number?",
+    "back": "Any number that can be written as a fraction with an integer top number and a non-zero integer bottom number."
+  },
+  {
+    "id": "rat_05",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "Why can the bottom number of a rational number fraction not be zero?",
+    "back": "Dividing by zero is undefined in math, so the denominator must never be zero."
+  },
+  {
+    "id": "rat_06",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "Name four kinds of numbers that belong to the rational numbers.",
+    "back": "Whole numbers, integers, positive and negative fractions, and terminating or repeating decimals (as well as percents)."
+  },
+  {
+    "id": "rat_07",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "What is an irrational number?",
+    "back": "A number that cannot be written as a simple fraction, which has a decimal that never ends and never repeats."
+  },
+  {
+    "id": "rat_08",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "Give two examples of irrational numbers.",
+    "back": "Pi and the square root of 2."
+  },
+  {
+    "id": "rat_09",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "What makes up the set of real numbers?",
+    "back": "All rational numbers and all irrational numbers together."
+  },
+  {
+    "id": "rat_10",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "How do you convert the decimal 0.5 to a fraction?",
+    "back": "Five tenths, which simplifies to one half."
+  },
+  {
+    "id": "rat_11",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "How do you convert the decimal 0.03 to a fraction?",
+    "back": "Three hundredths."
+  },
+  {
+    "id": "rat_12",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "How do you convert the decimal 2.5 to a fraction or mixed number?",
+    "back": "Two and five tenths, which simplifies to two and one half, or five halves as an improper fraction."
+  },
+  {
+    "id": "rat_13",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "How do you convert negative 0.12 to a fraction?",
+    "back": "Negative twelve hundredths, which simplifies to negative three twenty-fifths."
+  },
+  {
+    "id": "rat_14",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "Which decimal is larger: 9.25 or 9.7?",
+    "back": "9.7 is larger because 7 tenths is greater than 2 tenths (9.70 is greater than 9.25)."
+  },
+  {
+    "id": "rat_15",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "Rule for comparing fractions with the same denominator: which one is larger?",
+    "back": "When the bottom numbers are the same, the fraction with the larger top number is larger."
+  },
+  {
+    "id": "rat_16",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "Rule for comparing positive fractions with the same numerator: which one is larger?",
+    "back": "When positive fractions have the same top number, the fraction with the smaller bottom number is larger because the whole is split into fewer, bigger pieces."
+  },
+  {
+    "id": "rat_17",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "Name two helpful ways to compare or order fractions when their denominators are different.",
+    "back": "Make equivalent fractions with a common denominator, convert the fractions to decimals, or place them on a number line using benchmarks."
+  },
+  {
+    "id": "rat_18",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "Give an example of a decimal between negative 0.25 and negative 0.26.",
+    "back": "Negative 0.252 (any decimal between negative 0.250 and negative 0.260)."
+  },
+  {
+    "id": "rat_19",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "How can you find a fraction or decimal between two rational numbers?",
+    "back": "Rewrite the numbers with more decimal places or make equivalent fractions with a larger common denominator so there is room in between."
+  },
+  {
+    "id": "sec12_01",
+   "deck": "Unit 1 Rational Numbers",
+    "front": "Rule for adding numbers with the same sign, such as positive 2 plus positive 5 or negative 8 plus negative 7?",
+    "back": "Add the numbers together and keep the same sign. Positive 2 plus positive 5 equals positive 7; negative 8 plus negative 7 equals negative 15."
+  },
+  {
+    "id": "sec12_02",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "Rule for adding numbers with different signs, such as positive 16 plus negative 5 or negative 20 plus positive 15?",
+    "back": "Ignore the signs, subtract the smaller number from the larger number, and use the sign of the larger number. Positive 16 plus negative 5 equals positive 11; negative 20 plus positive 15 equals negative 5."
+  },
+  {
+    "id": "sec12_03",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "On a number line starting at the first number, which direction do you move when adding a positive number versus a negative number?",
+    "back": "Move to the right when adding a positive number, and move to the left when adding a negative number."
+  },
+  {
+    "id": "sec12_04",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "How do you add rational numbers in decimal form, such as 3.8 plus negative 1.1?",
+    "back": "Use the same sign rules as for integers, and estimate with whole numbers first to check that your answer makes sense. 3.8 plus negative 1.1 equals 2.7."
+  },
+  {
+    "id": "sec12_05",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "What are the steps for adding fractions and mixed numbers?",
+    "back": "Change any mixed numbers to improper fractions if needed, find a common denominator if needed, make equivalent fractions, add the numerators while keeping the common denominator, and simplify."
+  },
+
+  {
+    "id": "sec13_01",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "What is the main rule for subtracting rational numbers, integers, and decimals?",
+    "back": "Change subtraction to addition and add the opposite of the second number."
+  },
+  {
+    "id": "sec13_02",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "How do you rewrite and solve negative 8 minus negative 7?",
+    "back": "Rewrite it as negative 8 plus positive 7, which equals negative 1."
+  },
+  {
+    "id": "sec13_03",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "How do you rewrite and solve 7 minus negative 4?",
+    "back": "Rewrite it as 7 plus positive 4, which equals 11."
+  },
+  {
+    "id": "sec13_04",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "How do you subtract decimals with different signs, such as 2.3 minus negative 1.2 or 0.3 minus 0.5?",
+    "back": "Change subtraction to addition and add the opposite: 2.3 plus 1.2 equals 3.5, and 0.3 plus negative 0.5 equals negative 0.2."
+  },
+  {
+    "id": "sec13_05",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "What are the steps for subtracting fractions?",
+    "back": "Change mixed numbers to improper fractions if needed, find a common denominator if needed, make equivalent fractions, subtract the numerators while keeping the common denominator, and simplify."
+  },
+
+  {
+    "id": "sec14_01",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "What is the sign rule when multiplying two rational numbers or decimals with the same sign?",
+    "back": "The product is positive: positive times positive is positive, and negative times negative is positive."
+  },
+  {
+    "id": "sec14_02",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "What is the sign rule when multiplying two rational numbers or decimals with different signs?",
+    "back": "The product is negative: positive times negative is negative, and negative times positive is negative."
+  },
+  {
+    "id": "sec14_03",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "How do you find the sign when multiplying three or more numbers, such as negative 4 times negative 2 times 3?",
+    "back": "Count the negative factors: an even number of negatives gives a positive answer, and an odd number of negatives gives a negative answer. Negative 4 times negative 2 times 3 equals positive 24."
+  },
+  {
+    "id": "sec14_04",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "What are the steps for multiplying fractions?",
+    "back": "Change mixed numbers to improper fractions if needed, simplify by cross-cancelling, multiply numerator by numerator and denominator by denominator, and reduce to lowest terms."
+  },
+
+  {
+    "id": "sec15_01",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "What are the sign rules for dividing integers and decimals?",
+    "back": "Same signs give a positive quotient, and different signs give a negative quotient. For example, negative 5 divided by negative 5 equals 1, and negative 18 divided by 9 equals negative 2."
+  },
+  {
+    "id": "sec15_02",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "What is the rule for dividing fractions?",
+    "back": "Keep the first fraction the same, change division to multiplication, multiply by the reciprocal of the second fraction, and follow the fraction multiplication rules."
+  },
+  {
+    "id": "sec15_03",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "What is the reciprocal of a fraction?",
+    "back": "The flipped fraction where the top and bottom numbers trade places (for example, the reciprocal of two thirds is three halves)."
+  },
+
+  {
+    "id": "sec16_01",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "What does BEDMAS stand for in order of operations?",
+    "back": "Brackets, Exponents, Division and Multiplication from left to right, and Addition and Subtraction from left to right."
+  },
+  {
+    "id": "sec16_02",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "In what order do you do division and multiplication, and in what order do you do addition and subtraction?",
+    "back": "Do division and multiplication in order from left to right as they appear, and then do addition and subtraction in order from left to right."
+  },
+  {
+    "id": "sec16_03",
+    "deck": "Unit 1 Rational Numbers",
+    "front": "In an expression with brackets and an exponent outside the brackets, such as 7.5 times the square of negative 0.7 plus negative 0.3 times 3, what comes first?",
+    "back": "Work inside the brackets first—doing multiplication before addition inside the brackets—then apply the exponent, and finally multiply by 7.5."
+  }
 
 ]

@@ -1,4 +1,4 @@
-# VoiceOver Flashcard App
+# Flashcard Reps
 
 A lightweight, accessible spaced-repetition flashcard web app designed for a student using **VoiceOver on an iPad**. The front end is a single-file HTML/CSS/JS app hosted on **GitHub Pages**, decks are stored in `cards.json`, and review progress syncs to **Supabase** with local `localStorage` fallback.
 
