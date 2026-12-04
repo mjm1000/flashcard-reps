@@ -7,17 +7,20 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #334155;
-      --border: #94a3b8;
-      --focus: #0f172a;
-      --primary: #1d4ed8;
-      --again: #b91c1c;
-      --hard: #b45309;
-      --good: #15803d;
-      --easy: #0369a1;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-subtle: #1e293b;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --border: #64748b;
+      --divider: #334155;
+      --focus: #fde047;
+      --accent-text: #93c5fd;
+      --primary: #2563eb;
+      --again: #dc2626;
+      --hard: #d97706;
+      --good: #16a34a;
+      --easy: #0284c7;
     }
 
     * {
@@ -46,6 +49,7 @@
     h1 {
       font-size: 1.6rem;
       margin: 0 0 6px;
+      color: var(--text);
     }
 
     .summary {
@@ -94,7 +98,7 @@
     .deck-label {
       font-size: 0.95rem;
       font-weight: 700;
-      color: var(--primary);
+      color: var(--accent-text);
       margin: 0 0 8px;
     }
 
@@ -102,18 +106,20 @@
     .answer-heading {
       font-size: 1.35rem;
       margin: 0 0 10px;
+      color: var(--text);
     }
 
     .prompt-text,
     .answer-text {
       margin: 0;
       font-size: 1.2rem;
+      color: var(--text);
     }
 
     .answer-section {
       margin-top: 20px;
       padding-top: 18px;
-      border-top: 2px solid #cbd5e1;
+      border-top: 2px solid var(--divider);
     }
 
     .actions {
@@ -126,7 +132,7 @@
       min-height: 52px;
       padding: 12px 16px;
       border-radius: 10px;
-      border: 2px solid transparent;
+      border: 2px solid rgba(255, 255, 255, 0.14);
       font-size: 1.05rem;
       font-weight: 700;
       cursor: pointer;
@@ -152,14 +158,14 @@
     }
 
     .btn-again { background: var(--again); }
-    .btn-hard  { background: var(--hard); }
-    .btn-good  { background: var(--good); }
+    .btn-hard  { background: var(--hard); color: #090d16; }
+    .btn-good  { background: var(--good); color: #090d16; }
     .btn-easy  { background: var(--easy); }
 
     .interval-hint {
       display: block;
       font-size: 0.9rem;
-      font-weight: 500;
+      font-weight: 600;
       margin-top: 2px;
     }
 
@@ -167,7 +173,8 @@
       margin-top: 16px;
       padding: 12px 14px;
       border-radius: 10px;
-      background: #e2e8f0;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
       color: var(--text);
       font-size: 1rem;
     }
@@ -180,7 +187,7 @@
 <body>
   <main id="appMain">
     <header>
-      <h1>Flashcard Practice</h1>
+      <h1>Flashcard Reps</h1>
       <p class="summary" id="dueSummary" aria-live="polite"></p>
       <div class="topic-control">
         <label for="topicSelect">Topic filter</label>
