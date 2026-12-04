@@ -653,10 +653,9 @@
         const canAddMoreNew = remainingNew === 0 && hasUnstartedCardsInScope(scopedCards, now);
 
         if (canAddMoreNew) {
-          deckLabelEl.textContent = "Daily New-Card Limit Reached";
+          deckLabelEl.textContent = "Daily New-Card Goal Reached";
           questionTextEl.textContent =
-            `You reached today's new-card limit in ${topicLabel}. ` +
-            `You can stop for now or try 3 more new cards.`;
+            "You reached your new card goal for today!";
 
           const extraBtn = document.createElement("button");
           extraBtn.type = "button";
