@@ -139,7 +139,8 @@
       outline-offset: 2px;
     }
 
-    .btn-reveal {
+    .btn-reveal,
+    .btn-extra {
       background: var(--primary);
       width: 100%;
     }
@@ -216,8 +217,9 @@
     const TOPIC_PREF_KEY = `vo_flashcards_topic_${STUDENT_KEY}`;
     const DAILY_NEW_KEY = `vo_flashcards_daily_new_${STUDENT_KEY}`;
 
-    // Maximum brand-new cards (reps === 0) introduced per calendar day
-    const NEW_CARDS_PER_DAY = 15;
+    // Base daily new-card cap (reps === 0), expandable by 3 cards at a time when reached
+    const BASE_NEW_CARDS_PER_DAY = 15;
+    const EXTRA_CARDS_STEP = 3;
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     const FALLBACK_CARDS = [
@@ -287,19 +289,29 @@
       const today = getTodayStamp();
       try {
         const raw = localStorage.getItem(DAILY_NEW_KEY);
-        if (!raw) return { date: today, count: 0 };
+        if (!raw) {
+          return { date: today, count: 0, limit: BASE_NEW_CARDS_PER_DAY };
+        }
         const parsed = JSON.parse(raw);
         if (parsed && parsed.date === today) {
-          return { date: today, count: Number(parsed.count) || 0 };
+          return {
+            date: today,
+            count: Math.max(0, Number(parsed.count) || 0),
+            limit: Math.max(BASE_NEW_CARDS_PER_DAY, Number(parsed.limit) || BASE_NEW_CARDS_PER_DAY)
+          };
         }
       } catch (err) {
         console.error("Daily new tracker load error:", err);
       }
-      return { date: today, count: 0 };
+      return { date: today, count: 0, limit: BASE_NEW_CARDS_PER_DAY };
     }
 
-    function saveDailyNewCount(count) {
-      const payload = { date: getTodayStamp(), count };
+    function saveDailyNewTracker(tracker) {
+      const payload = {
+        date: getTodayStamp(),
+        count: Math.max(0, Number(tracker.count) || 0),
+        limit: Math.max(BASE_NEW_CARDS_PER_DAY, Number(tracker.limit) || BASE_NEW_CARDS_PER_DAY)
+      };
       try {
         localStorage.setItem(DAILY_NEW_KEY, JSON.stringify(payload));
       } catch (err) {
@@ -307,19 +319,42 @@
       }
     }
 
+    function getDailyNewLimit() {
+      return loadDailyNewTracker().limit;
+    }
+
     function getNewCardsUsedToday() {
       return loadDailyNewTracker().count;
     }
 
     function getRemainingNewCardsToday() {
-      return Math.max(0, NEW_CARDS_PER_DAY - getNewCardsUsedToday());
+      const tracker = loadDailyNewTracker();
+      return Math.max(0, tracker.limit - tracker.count);
     }
 
     function recordNewCardIntroduced(cardState) {
       if ((cardState.reps ?? 0) === 0) {
-        const nextCount = Math.min(NEW_CARDS_PER_DAY, getNewCardsUsedToday() + 1);
-        saveDailyNewCount(nextCount);
+        const tracker = loadDailyNewTracker();
+        saveDailyNewTracker({
+          ...tracker,
+          count: tracker.count + 1
+        });
       }
+    }
+
+    function addExtraNewCardsForToday(extraCount = EXTRA_CARDS_STEP) {
+      const tracker = loadDailyNewTracker();
+      saveDailyNewTracker({
+        ...tracker,
+        limit: tracker.limit + extraCount
+      });
+    }
+
+    function hasUnstartedCardsInScope(scopedCards, now = Date.now()) {
+      return scopedCards.some((card) => {
+        const state = progressMap[card.id] || defaultState(card.id);
+        return (state.reps ?? 0) === 0 && (state.due_at ?? 0) <= now;
+      });
     }
 
     function defaultState(cardId) {
@@ -566,11 +601,12 @@
       const scopedCards = getFilteredCards();
       const availableDueCards = getAvailableDueCards(scopedCards, now);
       const remainingNew = getRemainingNewCardsToday();
+      const dailyLimit = getDailyNewLimit();
       const topicLabel = selectedTopic === "__ALL__" ? "all topics" : selectedTopic;
 
       dueSummaryEl.textContent =
         `${availableDueCards.length} cards due now in ${topicLabel}. ` +
-        `${remainingNew} of ${NEW_CARDS_PER_DAY} new cards left today.`;
+        `${remainingNew} of ${dailyLimit} new cards left today.`;
 
       activeCard = findNextCard(now);
       isAnswerShown = false;
@@ -578,11 +614,38 @@
       actionsAreaEl.innerHTML = "";
 
       if (!activeCard) {
-        deckLabelEl.textContent = selectedTopic === "__ALL__" ? "Session Complete" : `Topic: ${selectedTopic}`;
-        questionTextEl.textContent =
-          remainingNew === 0
-            ? `No review cards due now in ${topicLabel}, and today's limit of ${NEW_CARDS_PER_DAY} new cards is reached.`
-            : `No cards are due right now in ${topicLabel}. Great work today.`;
+        const canAddMoreNew = remainingNew === 0 && hasUnstartedCardsInScope(scopedCards, now);
+
+        if (canAddMoreNew) {
+          deckLabelEl.textContent = "Daily New-Card Limit Reached";
+          questionTextEl.textContent =
+            `You reached today's new-card limit in ${topicLabel}. ` +
+            `You can stop for now or try 3 more new cards.`;
+
+          const extraBtn = document.createElement("button");
+          extraBtn.type = "button";
+          extraBtn.className = "btn-extra";
+          extraBtn.textContent = "Try 3 More New Cards";
+          extraBtn.setAttribute(
+            "aria-label",
+            `Try 3 More New Cards in ${topicLabel}`
+          );
+          extraBtn.addEventListener("click", () => {
+            addExtraNewCardsForToday(EXTRA_CARDS_STEP);
+            announce("Added 3 more new cards for today.");
+            render("question");
+          });
+
+          actionsAreaEl.appendChild(extraBtn);
+        } else {
+          deckLabelEl.textContent = "All Cards Caught Up";
+          questionTextEl.textContent = `No cards are due right now in ${topicLabel}. Great work today.`;
+        }
+
+        if (focusTarget === "question") {
+          deckLabelEl.setAttribute("tabindex", "-1");
+          deckLabelEl.focus();
+        }
         return;
       }
 
