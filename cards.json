@@ -1,10 +1,6 @@
 [
 
-  { "id": "mult_02_02", "deck": "Multiplication", "front": "2 times 2", "back": "4." },
-  { "id": "mult_02_03", "deck": "Multiplication", "front": "2 times 3", "back": "6." },
-  { "id": "mult_02_04", "deck": "Multiplication", "front": "2 times 4", "back": "8." },
-  { "id": "mult_02_05", "deck": "Multiplication", "front": "2 times 5", "back": "10." },
-  { "id": "mult_02_06", "deck": "Multiplication", "front": "2 times 6", "back": "12." },
+  
   { "id": "mult_02_07", "deck": "Multiplication", "front": "2 times 7", "back": "14." },
   { "id": "mult_02_08", "deck": "Multiplication", "front": "2 times 8", "back": "16." },
   { "id": "mult_02_09", "deck": "Multiplication", "front": "2 times 9", "back": "18." },
@@ -12,7 +8,6 @@
   { "id": "mult_02_11", "deck": "Multiplication", "front": "2 times 11", "back": "22." },
   { "id": "mult_02_12", "deck": "Multiplication", "front": "2 times 12", "back": "24." },
 
-  { "id": "mult_03_02", "deck": "Multiplication", "front": "3 times 2", "back": "6." },
   { "id": "mult_03_03", "deck": "Multiplication", "front": "3 times 3", "back": "9." },
   { "id": "mult_03_04", "deck": "Multiplication", "front": "3 times 4", "back": "12." },
   { "id": "mult_03_05", "deck": "Multiplication", "front": "3 times 5", "back": "15." },
@@ -24,7 +19,6 @@
   { "id": "mult_03_11", "deck": "Multiplication", "front": "3 times 11", "back": "33." },
   { "id": "mult_03_12", "deck": "Multiplication", "front": "3 times 12", "back": "36." },
 
-  { "id": "mult_04_02", "deck": "Multiplication", "front": "4 times 2", "back": "8." },
   { "id": "mult_04_03", "deck": "Multiplication", "front": "4 times 3", "back": "12." },
   { "id": "mult_04_04", "deck": "Multiplication", "front": "4 times 4", "back": "16." },
   { "id": "mult_04_05", "deck": "Multiplication", "front": "4 times 5", "back": "20." },
@@ -36,7 +30,6 @@
   { "id": "mult_04_11", "deck": "Multiplication", "front": "4 times 11", "back": "44." },
   { "id": "mult_04_12", "deck": "Multiplication", "front": "4 times 12", "back": "48." },
 
-  { "id": "mult_05_02", "deck": "Multiplication", "front": "5 times 2", "back": "10." },
   { "id": "mult_05_03", "deck": "Multiplication", "front": "5 times 3", "back": "15." },
   { "id": "mult_05_04", "deck": "Multiplication", "front": "5 times 4", "back": "20." },
   { "id": "mult_05_05", "deck": "Multiplication", "front": "5 times 5", "back": "25." },
@@ -48,7 +41,6 @@
   { "id": "mult_05_11", "deck": "Multiplication", "front": "5 times 11", "back": "55." },
   { "id": "mult_05_12", "deck": "Multiplication", "front": "5 times 12", "back": "60." },
 
-  { "id": "mult_06_02", "deck": "Multiplication", "front": "6 times 2", "back": "12." },
   { "id": "mult_06_03", "deck": "Multiplication", "front": "6 times 3", "back": "18." },
   { "id": "mult_06_04", "deck": "Multiplication", "front": "6 times 4", "back": "24." },
   { "id": "mult_06_05", "deck": "Multiplication", "front": "6 times 5", "back": "30." },
@@ -186,18 +178,19 @@
     "front": "What makes up the set of real numbers?",
     "back": "All rational numbers and all irrational numbers together."
   },
-  {
+ {
     "id": "rat_10",
     "deck": "Unit 1 Rational Numbers",
     "front": "How do you convert the decimal 0.5 to a fraction?",
-    "back": "Five tenths, which simplifies to one half."
+    "back": "Step 1: Read the place value of the last digit. The 5 is in the tenths place, so write five tenths. Step 2: Simplify by dividing both five and ten by their greatest common factor, five. Five divided by five is one, and ten divided by five is two, giving one half."
   },
   {
     "id": "rat_11",
     "deck": "Unit 1 Rational Numbers",
     "front": "How do you convert the decimal 0.03 to a fraction?",
-    "back": "Three hundredths."
-  },
+    "back": "Step 1: Read the place value of the last digit. The 3 is in the hundredths place, so write three hundredths. Step 2: Check if three and one hundred share any common factor greater than one. Since three is prime and does not divide evenly into one hundred, three hundredths is already in simplest form."
+  }, 
+  
   {
     "id": "rat_12",
     "deck": "Unit 1 Rational Numbers",

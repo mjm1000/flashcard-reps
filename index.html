@@ -562,12 +562,42 @@
       return CARDS.filter((card) => card.deck === selectedTopic);
     }
 
+    function selectNewCardsRoundRobin(rawDueNewCards, remainingNew) {
+      if (remainingNew <= 0 || rawDueNewCards.length === 0) {
+        return [];
+      }
+
+      const queuesByTopic = new Map();
+      for (const card of rawDueNewCards) {
+        const topicKey = String(card.deck || "General").trim() || "General";
+        if (!queuesByTopic.has(topicKey)) {
+          queuesByTopic.set(topicKey, []);
+        }
+        queuesByTopic.get(topicKey).push(card);
+      }
+
+      const topicQueues = Array.from(queuesByTopic.values());
+      const picked = [];
+
+      while (picked.length < remainingNew) {
+        let addedInPass = false;
+        for (const queue of topicQueues) {
+          if (queue.length > 0 && picked.length < remainingNew) {
+            picked.push(queue.shift());
+            addedInPass = true;
+          }
+        }
+        if (!addedInPass) break;
+      }
+
+      return picked;
+    }
+
     function getAvailableDueCards(scopedCards, now = Date.now()) {
       const remainingNew = getRemainingNewCardsToday();
-      let newSeenInScope = 0;
 
       const dueReviewCards = [];
-      const dueNewCards = [];
+      const rawDueNewCards = [];
 
       for (const card of scopedCards) {
         const state = progressMap[card.id] || defaultState(card.id);
@@ -575,20 +605,19 @@
         if (!isDue) continue;
 
         if ((state.reps ?? 0) === 0) {
-          if (newSeenInScope < remainingNew) {
-            dueNewCards.push({ card, dueAt: state.due_at ?? 0 });
-            newSeenInScope += 1;
-          }
+          rawDueNewCards.push(card);
         } else {
           dueReviewCards.push({ card, dueAt: state.due_at ?? 0 });
         }
       }
 
-      // Prioritize due reviews first, then allowed new cards
       dueReviewCards.sort((a, b) => a.dueAt - b.dueAt);
-      dueNewCards.sort((a, b) => a.dueAt - b.dueAt);
 
-      return [...dueReviewCards.map((x) => x.card), ...dueNewCards.map((x) => x.card)];
+      const selectedNewCards = selectedTopic === "__ALL__"
+        ? selectNewCardsRoundRobin(rawDueNewCards, remainingNew)
+        : rawDueNewCards.slice(0, remainingNew);
+
+      return [...dueReviewCards.map((x) => x.card), ...selectedNewCards];
     }
 
     function findNextCard(now = Date.now()) {

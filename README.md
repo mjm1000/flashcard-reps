@@ -85,36 +85,9 @@ When editing `index.html`, preserve these accessibility behaviors:
 
 Because the daily new-card counter is tracked in `localStorage` on each device, testing on your own computer does not increment the counter on the student's iPad. However, rating cards under `student_aw` does update rows in the `public.card_progress` table in Supabase.
 
-Run any of the queries below in **Supabase > SQL Editor** when you want to clear out test activity before handing the deck back to the student.
+Run either of the queries below in **Supabase > SQL Editor** when you want to clear out test activity before handing the deck back to the student.
 
-### 1. Delete Specific Tested Cards
-Use this when you only tested a few known cards and want to remove their progress rows completely:
-
-```sql
-delete from public.card_progress
-where student_key = 'student_aw'
-  and card_id in ('mult_02_02', 'mult_02_03');
-```
-
-### 2. Delete All Rows Updated Today
-Use this to remove any `card_progress` rows for `student_aw` created or updated today (uses the database server's date, typically UTC):
-
-```sql
-delete from public.card_progress
-where student_key = 'student_aw'
-  and updated_at >= current_date;
-```
-
-### 3. Delete Today's Rows Using Your Local Time Zone
-Use this if you are testing near midnight and want "today" to match your local time zone (for example, `America/Toronto`):
-
-```sql
-delete from public.card_progress
-where student_key = 'student_aw'
-  and updated_at >= (current_timestamp at time zone 'America/Toronto')::date;
-```
-
-### 4. Reset Today's Rows Back to Brand-New (Keeps Rows)
+### 1. Reset Today's Rows Back to Brand-New (Keeps Rows)
 Use this if you want to keep the rows in `card_progress` but reset repetitions (`reps`), intervals (`interval_days`), ease factor (`ease`), and due timestamps (`due_at`) back to their starting values:
 
 ```sql
@@ -129,7 +102,7 @@ where student_key = 'student_aw'
   and updated_at >= current_date;
 ```
 
-### 5. Delete All Progress for `student_aw`
+### 2. Delete All Progress for `student_aw`
 Use this for a complete clean slate before launching with the student:
 
 ```sql
