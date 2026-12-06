@@ -9,11 +9,9 @@
     :root {
       --bg: #090d16;
       --surface: #111827;
-      --surface-subtle: #1e293b;
       --text: #f8fafc;
       --muted: #cbd5e1;
       --border: #64748b;
-      --divider: #334155;
       --focus: #fde047;
       --accent-text: #93c5fd;
       --primary: #2563eb;
@@ -167,16 +165,6 @@
       margin-top: 2px;
     }
 
-    .status-region {
-      margin-top: 16px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 1rem;
-    }
-
     .hidden {
       display: none;
     }
@@ -184,14 +172,14 @@
 </head>
 <body>
   <main id="appMain">
-    <header>
-      <h1>Flashcard Reps</h1>
+    <header id="appHeader">
+      <h1 id="appTitle">Flashcard Reps</h1>
     </header>
 
     <!-- Start / Setup Screen -->
     <section class="panel" id="setupScreen" aria-labelledby="setupHeading">
       <h2 class="section-heading" id="setupHeading">Today's Session</h2>
-      <p class="summary" id="dueSummary" aria-live="polite"></p>
+      <p class="summary" id="dueSummary"></p>
 
       <div class="topic-control">
         <label for="topicSelect">Topic filter</label>
@@ -211,8 +199,6 @@
 
       <div class="actions" id="reviewActions"></div>
     </section>
-
-    <div class="status-region" id="statusMessage" role="status" aria-live="polite"></div>
   </main>
 
   <script>
@@ -269,6 +255,9 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
+    const appHeaderEl = document.getElementById("appHeader");
+    const appTitleEl = document.getElementById("appTitle");
+
     const setupScreenEl = document.getElementById("setupScreen");
     const setupHeadingEl = document.getElementById("setupHeading");
     const dueSummaryEl = document.getElementById("dueSummary");
@@ -281,22 +270,21 @@
     const reviewTextEl = document.getElementById("reviewText");
     const reviewActionsEl = document.getElementById("reviewActions");
 
-    const statusMessageEl = document.getElementById("statusMessage");
-
     // Screen modes: "setup" | "question" | "answer" | "done"
     let screenMode = "setup";
     let progressMap = {};
     let selectedTopic = "__ALL__";
     let activeCard = null;
-
-    function announce(text) {
-      statusMessageEl.textContent = text;
-    }
+    let sessionSyncNote = "Progress synced.";
 
     function focusElement(el) {
       if (!el) return;
       el.setAttribute("tabindex", "-1");
       el.focus();
+    }
+
+    function formatCardsLeft(count) {
+      return count === 1 ? "1 card left" : `${count} cards left`;
     }
 
     function getTodayStamp(date = new Date()) {
@@ -425,7 +413,7 @@
       progressMap = normalizeProgress(loadLocalCache());
 
       if (!supabaseClient) {
-        announce("Using local device storage. Add your Supabase URL and key to sync progress.");
+        sessionSyncNote = "Saved on this device only (Supabase not configured).";
         return;
       }
 
@@ -436,17 +424,15 @@
 
       if (error) {
         console.error("Supabase load error:", error);
-        announce("Could not reach Supabase right now. Practicing with saved local progress.");
+        sessionSyncNote = "Saved locally on this device; could not reach Supabase.";
         return;
       }
 
       if (data && data.length > 0) {
         progressMap = normalizeProgress(data);
         saveLocalCache(progressMap);
-        announce("Synced progress with Supabase.");
-      } else {
-        announce("Ready with Supabase connected.");
       }
+      sessionSyncNote = "Progress synced with Supabase.";
     }
 
     async function persistCardState(nextState) {
@@ -454,6 +440,7 @@
       saveLocalCache(progressMap);
 
       if (!supabaseClient) {
+        sessionSyncNote = "Saved on this device only (Supabase not configured).";
         return;
       }
 
@@ -473,7 +460,9 @@
 
       if (error) {
         console.error("Supabase save error:", error);
-        announce("Saved locally on this iPad; will retry Supabase sync later.");
+        sessionSyncNote = "Saved locally on this device; Supabase sync will retry later.";
+      } else {
+        sessionSyncNote = "Progress synced with Supabase.";
       }
     }
 
@@ -642,7 +631,7 @@
       btn.addEventListener("click", () => {
         screenMode = "setup";
         activeCard = null;
-        render(setupHeadingEl);
+        render(appTitleEl);
       });
       return btn;
     }
@@ -656,12 +645,13 @@
       const topicLabel = selectedTopic === "__ALL__" ? "all topics" : selectedTopic;
 
       if (screenMode === "setup") {
+        appHeaderEl.classList.remove("hidden");
         setupScreenEl.classList.remove("hidden");
         reviewScreenEl.classList.add("hidden");
         setupActionsEl.innerHTML = "";
 
         dueSummaryEl.textContent =
-          `${availableDueCards.length} cards due now in ${topicLabel}. ` +
+          `${formatCardsLeft(availableDueCards.length)} due now in ${topicLabel}. ` +
           `${remainingNew} of ${dailyLimit} new cards left today.`;
 
         if (availableDueCards.length > 0) {
@@ -671,7 +661,7 @@
           startBtn.textContent = "Start Cards";
           startBtn.setAttribute(
             "aria-label",
-            `Start Cards, ${availableDueCards.length} due in ${topicLabel}`
+            `Start Cards, ${formatCardsLeft(availableDueCards.length)} in ${topicLabel}`
           );
           startBtn.addEventListener("click", () => {
             screenMode = "question";
@@ -689,7 +679,6 @@
           );
           extraBtn.addEventListener("click", () => {
             addExtraNewCardsForToday(EXTRA_CARDS_STEP);
-            announce("Added 3 more new cards for today.");
             screenMode = "question";
             render(reviewTextEl);
           });
@@ -702,6 +691,7 @@
         return;
       }
 
+      appHeaderEl.classList.add("hidden");
       setupScreenEl.classList.add("hidden");
       reviewScreenEl.classList.remove("hidden");
       reviewActionsEl.innerHTML = "";
@@ -709,13 +699,14 @@
       if (availableDueCards.length === 0) {
         screenMode = "done";
         activeCard = null;
-        progressTextEl.textContent = topicLabel;
+        progressTextEl.textContent = "0 cards left";
 
         const canAddMoreNew = remainingNew === 0 && hasUnstartedCardsInScope(scopedCards, now);
 
         if (canAddMoreNew) {
           reviewHeadingEl.textContent = "Goal Reached";
-          reviewTextEl.textContent = "You reached your new card goal for today!";
+          reviewTextEl.textContent =
+            `You reached your new card goal for today! ${sessionSyncNote}`;
 
           const extraBtn = document.createElement("button");
           extraBtn.type = "button";
@@ -724,7 +715,6 @@
           extraBtn.setAttribute("aria-label", "Try 3 More New Cards for today");
           extraBtn.addEventListener("click", () => {
             addExtraNewCardsForToday(EXTRA_CARDS_STEP);
-            announce("Added 3 more new cards for today.");
             screenMode = "question";
             render(reviewTextEl);
           });
@@ -732,7 +722,8 @@
           reviewActionsEl.appendChild(extraBtn);
         } else {
           reviewHeadingEl.textContent = "Session Complete";
-          reviewTextEl.textContent = `No cards due right now in ${topicLabel}.`;
+          reviewTextEl.textContent =
+            `No cards due right now in ${topicLabel}. ${sessionSyncNote}`;
         }
 
         reviewActionsEl.appendChild(makeChangeTopicButton());
@@ -744,10 +735,10 @@
       }
 
       activeCard = availableDueCards[0];
-      const totalInQueue = availableDueCards.length;
+      const remainingCount = availableDueCards.length;
 
       if (screenMode === "answer") {
-        progressTextEl.textContent = `Card 1 of ${totalInQueue}`;
+        progressTextEl.textContent = formatCardsLeft(remainingCount);
         reviewHeadingEl.textContent = "Answer";
         reviewTextEl.textContent = activeCard.back;
 
@@ -789,7 +780,7 @@
 
       // Default active review state: question only
       screenMode = "question";
-      progressTextEl.textContent = `Card 1 of ${totalInQueue}`;
+      progressTextEl.textContent = formatCardsLeft(remainingCount);
       reviewHeadingEl.textContent = "Question";
       reviewTextEl.textContent = activeCard.front;
 
