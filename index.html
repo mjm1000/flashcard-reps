@@ -17,6 +17,7 @@
       --focus: #fde047;
       --accent-text: #93c5fd;
       --primary: #2563eb;
+      --secondary: #334155;
       --again: #dc2626;
       --hard: #d97706;
       --good: #16a34a;
@@ -54,12 +55,12 @@
 
     .summary {
       color: var(--muted);
-      font-size: 1rem;
+      font-size: 1.05rem;
       margin: 0;
     }
 
     .topic-control {
-      margin-top: 12px;
+      margin-top: 14px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -72,7 +73,7 @@
     }
 
     select {
-      min-height: 50px;
+      min-height: 52px;
       padding: 10px 14px;
       border-radius: 10px;
       border: 2px solid var(--border);
@@ -87,7 +88,7 @@
       outline-offset: 2px;
     }
 
-    .card {
+    .panel {
       background: var(--surface);
       border: 2px solid var(--border);
       border-radius: 14px;
@@ -95,31 +96,23 @@
       margin-top: 16px;
     }
 
-    .deck-label {
+    .progress-text {
       font-size: 0.95rem;
       font-weight: 700;
       color: var(--accent-text);
       margin: 0 0 8px;
     }
 
-    .prompt-heading,
-    .answer-heading {
+    .section-heading {
       font-size: 1.35rem;
       margin: 0 0 10px;
       color: var(--text);
     }
 
-    .prompt-text,
-    .answer-text {
+    .body-text {
       margin: 0;
       font-size: 1.2rem;
       color: var(--text);
-    }
-
-    .answer-section {
-      margin-top: 20px;
-      padding-top: 18px;
-      border-top: 2px solid var(--divider);
     }
 
     .actions {
@@ -145,9 +138,14 @@
       outline-offset: 2px;
     }
 
-    .btn-reveal,
-    .btn-extra {
+    .btn-primary {
       background: var(--primary);
+      width: 100%;
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      border-color: var(--border);
       width: 100%;
     }
 
@@ -188,26 +186,30 @@
   <main id="appMain">
     <header>
       <h1>Flashcard Reps</h1>
+    </header>
+
+    <!-- Start / Setup Screen -->
+    <section class="panel" id="setupScreen" aria-labelledby="setupHeading">
+      <h2 class="section-heading" id="setupHeading">Today's Session</h2>
       <p class="summary" id="dueSummary" aria-live="polite"></p>
+
       <div class="topic-control">
         <label for="topicSelect">Topic filter</label>
         <select id="topicSelect" aria-label="Choose a topic to practice">
           <option value="__ALL__">All Topics</option>
         </select>
       </div>
-    </header>
 
-    <section class="card" id="cardContainer" aria-labelledby="cardHeading">
-      <p class="deck-label" id="deckLabel"></p>
-      <h2 class="prompt-heading" id="cardHeading">Question</h2>
-      <p class="prompt-text" id="questionText"></p>
+      <div class="actions" id="setupActions"></div>
+    </section>
 
-      <div class="answer-section hidden" id="answerSection">
-        <h2 class="answer-heading" id="answerHeading">Answer</h2>
-        <p class="answer-text" id="answerText"></p>
-      </div>
+    <!-- Focused Review Screen -->
+    <section class="panel hidden" id="reviewScreen" aria-labelledby="reviewHeading">
+      <p class="progress-text" id="progressText"></p>
+      <h2 class="section-heading" id="reviewHeading">Question</h2>
+      <p class="body-text" id="reviewText"></p>
 
-      <div class="actions" id="actionsArea"></div>
+      <div class="actions" id="reviewActions"></div>
     </section>
 
     <div class="status-region" id="statusMessage" role="status" aria-live="polite"></div>
@@ -267,22 +269,34 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
+    const setupScreenEl = document.getElementById("setupScreen");
+    const setupHeadingEl = document.getElementById("setupHeading");
     const dueSummaryEl = document.getElementById("dueSummary");
     const topicSelectEl = document.getElementById("topicSelect");
-    const deckLabelEl = document.getElementById("deckLabel");
-    const questionTextEl = document.getElementById("questionText");
-    const answerSectionEl = document.getElementById("answerSection");
-    const answerTextEl = document.getElementById("answerText");
-    const actionsAreaEl = document.getElementById("actionsArea");
+    const setupActionsEl = document.getElementById("setupActions");
+
+    const reviewScreenEl = document.getElementById("reviewScreen");
+    const progressTextEl = document.getElementById("progressText");
+    const reviewHeadingEl = document.getElementById("reviewHeading");
+    const reviewTextEl = document.getElementById("reviewText");
+    const reviewActionsEl = document.getElementById("reviewActions");
+
     const statusMessageEl = document.getElementById("statusMessage");
 
+    // Screen modes: "setup" | "question" | "answer" | "done"
+    let screenMode = "setup";
     let progressMap = {};
     let selectedTopic = "__ALL__";
     let activeCard = null;
-    let isAnswerShown = false;
 
     function announce(text) {
       statusMessageEl.textContent = text;
+    }
+
+    function focusElement(el) {
+      if (!el) return;
+      el.setAttribute("tabindex", "-1");
+      el.focus();
     }
 
     function getTodayStamp(date = new Date()) {
@@ -328,10 +342,6 @@
 
     function getDailyNewLimit() {
       return loadDailyNewTracker().limit;
-    }
-
-    function getNewCardsUsedToday() {
-      return loadDailyNewTracker().count;
     }
 
     function getRemainingNewCardsToday() {
@@ -412,8 +422,7 @@
     }
 
     async function loadProgress() {
-      const localMap = normalizeProgress(loadLocalCache());
-      progressMap = localMap;
+      progressMap = normalizeProgress(loadLocalCache());
 
       if (!supabaseClient) {
         announce("Using local device storage. Add your Supabase URL and key to sync progress.");
@@ -445,7 +454,6 @@
       saveLocalCache(progressMap);
 
       if (!supabaseClient) {
-        announce("Saved locally on this iPad.");
         return;
       }
 
@@ -466,8 +474,6 @@
       if (error) {
         console.error("Supabase save error:", error);
         announce("Saved locally on this iPad; will retry Supabase sync later.");
-      } else {
-        announce("Progress saved.");
       }
     }
 
@@ -627,9 +633,18 @@
       return [...dueReviewCards.map((x) => x.card), ...selectedNewCards];
     }
 
-    function findNextCard(now = Date.now()) {
-      const available = getAvailableDueCards(getFilteredCards(), now);
-      return available[0] || null;
+    function makeChangeTopicButton() {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-secondary";
+      btn.textContent = "Change Topic";
+      btn.setAttribute("aria-label", "Change Topic and return to session setup");
+      btn.addEventListener("click", () => {
+        screenMode = "setup";
+        activeCard = null;
+        render(setupHeadingEl);
+      });
+      return btn;
     }
 
     function render(focusTarget = null) {
@@ -640,26 +655,33 @@
       const dailyLimit = getDailyNewLimit();
       const topicLabel = selectedTopic === "__ALL__" ? "all topics" : selectedTopic;
 
-      dueSummaryEl.textContent =
-        `${availableDueCards.length} cards due now in ${topicLabel}. ` +
-        `${remainingNew} of ${dailyLimit} new cards left today.`;
+      if (screenMode === "setup") {
+        setupScreenEl.classList.remove("hidden");
+        reviewScreenEl.classList.add("hidden");
+        setupActionsEl.innerHTML = "";
 
-      activeCard = findNextCard(now);
-      isAnswerShown = false;
-      answerSectionEl.classList.add("hidden");
-      actionsAreaEl.innerHTML = "";
+        dueSummaryEl.textContent =
+          `${availableDueCards.length} cards due now in ${topicLabel}. ` +
+          `${remainingNew} of ${dailyLimit} new cards left today.`;
 
-      if (!activeCard) {
-        const canAddMoreNew = remainingNew === 0 && hasUnstartedCardsInScope(scopedCards, now);
-
-        if (canAddMoreNew) {
-          deckLabelEl.textContent = "Daily New-Card Goal Reached";
-          questionTextEl.textContent =
-            "You reached your new card goal for today!";
-
+        if (availableDueCards.length > 0) {
+          const startBtn = document.createElement("button");
+          startBtn.type = "button";
+          startBtn.className = "btn-primary";
+          startBtn.textContent = "Start Cards";
+          startBtn.setAttribute(
+            "aria-label",
+            `Start Cards, ${availableDueCards.length} due in ${topicLabel}`
+          );
+          startBtn.addEventListener("click", () => {
+            screenMode = "question";
+            render(reviewTextEl);
+          });
+          setupActionsEl.appendChild(startBtn);
+        } else if (remainingNew === 0 && hasUnstartedCardsInScope(scopedCards, now)) {
           const extraBtn = document.createElement("button");
           extraBtn.type = "button";
-          extraBtn.className = "btn-extra";
+          extraBtn.className = "btn-primary";
           extraBtn.textContent = "Try 3 More New Cards";
           extraBtn.setAttribute(
             "aria-label",
@@ -668,82 +690,125 @@
           extraBtn.addEventListener("click", () => {
             addExtraNewCardsForToday(EXTRA_CARDS_STEP);
             announce("Added 3 more new cards for today.");
-            render("question");
+            screenMode = "question";
+            render(reviewTextEl);
           });
-
-          actionsAreaEl.appendChild(extraBtn);
-        } else {
-          deckLabelEl.textContent = "All Cards Caught Up";
-          questionTextEl.textContent = `No cards are due right now in ${topicLabel}. Great work today.`;
+          setupActionsEl.appendChild(extraBtn);
         }
 
-        if (focusTarget === "question") {
-          deckLabelEl.setAttribute("tabindex", "-1");
-          deckLabelEl.focus();
+        if (focusTarget) {
+          focusElement(focusTarget);
         }
         return;
       }
 
-      deckLabelEl.textContent = `Topic: ${activeCard.deck}`;
-      questionTextEl.textContent = activeCard.front;
-      answerTextEl.textContent = activeCard.back;
+      setupScreenEl.classList.add("hidden");
+      reviewScreenEl.classList.remove("hidden");
+      reviewActionsEl.innerHTML = "";
+
+      if (availableDueCards.length === 0) {
+        screenMode = "done";
+        activeCard = null;
+        progressTextEl.textContent = topicLabel;
+
+        const canAddMoreNew = remainingNew === 0 && hasUnstartedCardsInScope(scopedCards, now);
+
+        if (canAddMoreNew) {
+          reviewHeadingEl.textContent = "Goal Reached";
+          reviewTextEl.textContent = "You reached your new card goal for today!";
+
+          const extraBtn = document.createElement("button");
+          extraBtn.type = "button";
+          extraBtn.className = "btn-primary";
+          extraBtn.textContent = "Try 3 More New Cards";
+          extraBtn.setAttribute("aria-label", "Try 3 More New Cards for today");
+          extraBtn.addEventListener("click", () => {
+            addExtraNewCardsForToday(EXTRA_CARDS_STEP);
+            announce("Added 3 more new cards for today.");
+            screenMode = "question";
+            render(reviewTextEl);
+          });
+
+          reviewActionsEl.appendChild(extraBtn);
+        } else {
+          reviewHeadingEl.textContent = "Session Complete";
+          reviewTextEl.textContent = `No cards due right now in ${topicLabel}.`;
+        }
+
+        reviewActionsEl.appendChild(makeChangeTopicButton());
+
+        if (focusTarget) {
+          focusElement(focusTarget);
+        }
+        return;
+      }
+
+      activeCard = availableDueCards[0];
+      const totalInQueue = availableDueCards.length;
+
+      if (screenMode === "answer") {
+        progressTextEl.textContent = `Card 1 of ${totalInQueue}`;
+        reviewHeadingEl.textContent = "Answer";
+        reviewTextEl.textContent = activeCard.back;
+
+        const currentState = progressMap[activeCard.id] || defaultState(activeCard.id);
+        const options = [
+          { q: 1, label: "Again", cls: "btn-again", preview: formatInterval(computeNextState(currentState, 1, now).interval_days) },
+          { q: 2, label: "Hard",  cls: "btn-hard",  preview: formatInterval(computeNextState(currentState, 2, now).interval_days) },
+          { q: 3, label: "Good",  cls: "btn-good",  preview: formatInterval(computeNextState(currentState, 3, now).interval_days) },
+          { q: 4, label: "Easy",  cls: "btn-easy",  preview: formatInterval(computeNextState(currentState, 4, now).interval_days) }
+        ];
+
+        const grid = document.createElement("div");
+        grid.className = "ratings-grid";
+
+        for (const opt of options) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = opt.cls;
+          btn.innerHTML = `${opt.label}<span class="interval-hint">${opt.preview}</span>`;
+          btn.setAttribute("aria-label", `${opt.label}, review again in ${opt.preview}`);
+          btn.addEventListener("click", async () => {
+            recordNewCardIntroduced(currentState);
+            const updated = computeNextState(currentState, opt.q, Date.now());
+            await persistCardState(updated);
+            screenMode = "question";
+            render(reviewTextEl);
+          });
+          grid.appendChild(btn);
+        }
+
+        reviewActionsEl.appendChild(grid);
+        reviewActionsEl.appendChild(makeChangeTopicButton());
+
+        if (focusTarget) {
+          focusElement(focusTarget);
+        }
+        return;
+      }
+
+      // Default active review state: question only
+      screenMode = "question";
+      progressTextEl.textContent = `Card 1 of ${totalInQueue}`;
+      reviewHeadingEl.textContent = "Question";
+      reviewTextEl.textContent = activeCard.front;
 
       const revealBtn = document.createElement("button");
       revealBtn.type = "button";
-      revealBtn.className = "btn-reveal";
+      revealBtn.className = "btn-primary";
       revealBtn.textContent = "Show Answer";
       revealBtn.setAttribute("aria-label", "Show Answer");
       revealBtn.addEventListener("click", () => {
-        showAnswerUI();
+        screenMode = "answer";
+        render(reviewTextEl);
       });
 
-      actionsAreaEl.appendChild(revealBtn);
+      reviewActionsEl.appendChild(revealBtn);
+      reviewActionsEl.appendChild(makeChangeTopicButton());
 
-      if (focusTarget === "question") {
-        deckLabelEl.setAttribute("tabindex", "-1");
-        deckLabelEl.focus();
+      if (focusTarget) {
+        focusElement(focusTarget);
       }
-    }
-
-    function showAnswerUI() {
-      if (!activeCard || isAnswerShown) return;
-      isAnswerShown = true;
-      answerSectionEl.classList.remove("hidden");
-
-      const now = Date.now();
-      const currentState = progressMap[activeCard.id] || defaultState(activeCard.id);
-
-      const options = [
-        { q: 1, label: "Again", cls: "btn-again", preview: formatInterval(computeNextState(currentState, 1, now).interval_days) },
-        { q: 2, label: "Hard",  cls: "btn-hard",  preview: formatInterval(computeNextState(currentState, 2, now).interval_days) },
-        { q: 3, label: "Good",  cls: "btn-good",  preview: formatInterval(computeNextState(currentState, 3, now).interval_days) },
-        { q: 4, label: "Easy",  cls: "btn-easy",  preview: formatInterval(computeNextState(currentState, 4, now).interval_days) }
-      ];
-
-      actionsAreaEl.innerHTML = "";
-      const grid = document.createElement("div");
-      grid.className = "ratings-grid";
-
-      for (const opt of options) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = opt.cls;
-        btn.innerHTML = `${opt.label}<span class="interval-hint">${opt.preview}</span>`;
-        btn.setAttribute("aria-label", `${opt.label}, review again in ${opt.preview}`);
-        btn.addEventListener("click", async () => {
-          recordNewCardIntroduced(currentState);
-          const updated = computeNextState(currentState, opt.q, Date.now());
-          await persistCardState(updated);
-          render("question");
-        });
-        grid.appendChild(btn);
-      }
-
-      actionsAreaEl.appendChild(grid);
-
-      // Move focus to the newly revealed answer so VoiceOver reads it immediately
-      answerSectionEl.setAttribute("tabindex", "-1");
-      answerSectionEl.focus();
     }
 
     topicSelectEl.addEventListener("change", (event) => {
@@ -753,15 +818,14 @@
       } catch (err) {
         console.error("Topic preference save error:", err);
       }
-      const label = selectedTopic === "__ALL__" ? "All Topics" : selectedTopic;
-      announce(`Showing ${label}.`);
-      render("question");
+      render();
     });
 
     (async function init() {
       await loadCards();
       populateTopicOptions();
       await loadProgress();
+      screenMode = "setup";
       render();
     })();
   </script>

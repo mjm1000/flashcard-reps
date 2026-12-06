@@ -88,7 +88,6 @@
   { "id": "mult_09_11", "deck": "Multiplication", "front": "9 times 11", "back": "99." },
   { "id": "mult_09_12", "deck": "Multiplication", "front": "9 times 12", "back": "108." },
 
-  { "id": "mult_10_02", "deck": "Multiplication", "front": "10 times 2", "back": "20." },
   { "id": "mult_10_03", "deck": "Multiplication", "front": "10 times 3", "back": "30." },
   { "id": "mult_10_04", "deck": "Multiplication", "front": "10 times 4", "back": "40." },
   { "id": "mult_10_05", "deck": "Multiplication", "front": "10 times 5", "back": "50." },
@@ -190,7 +189,7 @@
     "front": "How do you convert the decimal 0.03 to a fraction?",
     "back": "Step 1: Read the place value of the last digit. The 3 is in the hundredths place, so write three hundredths. Step 2: Check if three and one hundred share any common factor greater than one. Since three is prime and does not divide evenly into one hundred, three hundredths is already in simplest form."
   }, 
-  
+
   {
     "id": "rat_12",
     "deck": "Unit 1 Rational Numbers",
